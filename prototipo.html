@@ -125,7 +125,7 @@
   .ev .desc{font-size:13px}
 
   body:not(.codificando) #plantilla, body:not(.codificando) #acciones,
-  body:not(.codificando) .solo-codificar{display:none !important}
+  body:not(.codificando) .solo-codificar, body:not(.codificando) #crearAccion{display:none !important}
 </style>
 </head>
 <body>
@@ -253,7 +253,7 @@
       <button class="grande" id="btnDeshacer">↩ Deshacer lo último<span class="tecla">atajo: tecla Z</span></button>
       <button class="grande ancho" id="btnVoz">🎙 HABLAR (mantener V)<span class="tecla">di: «gol del 69»</span></button>
     </div>
-    <div id="crearAccion">
+    <div id="crearAccion" class="solo-codificar">
       <b>➕ Crear mi acción</b>
       <div class="fila">
         <input type="text" id="nuevaAccionNombre" placeholder="Nombre, ej.: 7 metros provocado" maxlength="40">
