@@ -136,6 +136,7 @@
   <span class="meta" id="metaPartido"></span>
   <span class="sp"></span>
   <span class="meta" id="guardado"></span>
+  <button id="btnVideoYoutube">📺 Vídeo de YouTube</button>
   <button id="btnCodificar">✍ Codificar</button>
   <button id="btnMasOpciones">⚙ Más opciones</button>
   <button id="btnVerStats">📊 Estadísticas</button>
@@ -1608,6 +1609,7 @@ function conectar(){
   $("btnMenos10").onclick = function(){ videoSeek(videoSec()-10); };
   $("btnMas10").onclick = function(){ videoSeek(videoSec()+10); };
   $("btnCargarVideo").onclick = function(){ cargarVideo($("inputYoutube").value); };
+  $("btnVideoYoutube").onclick = function(){ document.body.classList.add("ver-pedir","ver-avanzado"); $("pedirYoutube").focus(); };
   $("btnCodificar").onclick = function(){ document.body.classList.toggle("codificando"); };
   $("btnMasOpciones").onclick = function(){ document.body.classList.toggle("ver-avanzado"); };
   $("btnVerStats").onclick = function(){ document.body.classList.toggle("ver-stats"); };
