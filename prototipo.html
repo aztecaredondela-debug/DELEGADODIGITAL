@@ -1615,7 +1615,7 @@ function conectar(){
     var yt = ($("pedirYoutube").value||"").trim();
     var txt = "Mus, prepárame y analízame todo lo que puedas este partido en Delegado Digital: plantilla y acta verificadas, saques localizados, propuestas con segundo real y origen deducido, y dime solo qué tengo que confirmar yo." + (yt ? " Vídeo: "+yt : " Te digo el partido ahora.");
     if(navigator.clipboard) navigator.clipboard.writeText(txt);
-    $("pedirTexto").value = txt; $("pedirTexto").select();
+    $("pedirTexto").style.display="block"; $("pedirTexto").value = txt; $("pedirTexto").select();
     toast("Petición copiada: pégala en el chat con Mus y él lo prepara todo");
   };
   $("btnVideoYoutube").onclick = function(){ document.body.classList.add("ver-pedir","ver-avanzado"); $("pedirYoutube").focus(); };
