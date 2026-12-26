@@ -123,6 +123,9 @@
   body.completando #tiroPanel{border-width:2px;padding:14px}
   body.completando #porteria button{font-size:19px;padding:22px 6px}
   .ev .desc{font-size:13px}
+
+  body:not(.codificando) #plantilla, body:not(.codificando) #acciones,
+  body:not(.codificando) .solo-codificar{display:none !important}
 </style>
 </head>
 <body>
@@ -132,6 +135,7 @@
   <span class="meta" id="metaPartido"></span>
   <span class="sp"></span>
   <span class="meta" id="guardado"></span>
+  <button id="btnCodificar">✍ Codificar</button>
   <button id="btnMasOpciones">⚙ Más opciones</button>
   <button id="btnVerStats">📊 Estadísticas</button>
   <button id="btnVerPedir" class="avanzado">📩 Pedir partido</button>
@@ -203,7 +207,7 @@
 
   <!-- CENTRO: PLANTILLA + CODIFICACIÓN -->
   <section>
-    <div class="fila" style="justify-content:space-between">
+    <div class="fila solo-codificar" style="justify-content:space-between">
       <h2 style="margin:0">Plantilla local</h2>
       <div class="fila">
         <button data-modo="seleccionar" class="modoBtn activo">Seleccionar</button>
@@ -211,15 +215,15 @@
         <button data-modo="portero" class="modoBtn">Portero</button>
       </div>
     </div>
-    <div class="ayuda" id="ayudaPlantilla" style="margin:5px 0">
+    <div class="ayuda solo-codificar" id="ayudaPlantilla" style="margin:5px 0">
       Marca primero el <b>septeto inicial</b> (7 clics) y el <b>portero</b>. Después selecciona jugador tecleando su dorsal o con clic.
     </div>
     <div id="plantilla"></div>
 
     <div id="banner"></div>
 
-    <h2 style="margin-top:11px">Codificar <span id="selTxt" style="color:var(--warn);text-transform:none"></span></h2>
-    <div class="pasos">
+    <h2 class="solo-codificar" style="margin-top:11px">Codificar <span id="selTxt" style="color:var(--warn);text-transform:none"></span></h2>
+    <div class="pasos solo-codificar">
       <span><b>1</b> Elige jugador<br><small>dorsal o clic</small></span>
       <span><b>2</b> Pulsa la acción<br><small>con su nombre</small></span>
       <span><b>3</b> Marca dónde<br><small>solo en lanzamientos</small></span>
@@ -1603,6 +1607,7 @@ function conectar(){
   $("btnMenos10").onclick = function(){ videoSeek(videoSec()-10); };
   $("btnMas10").onclick = function(){ videoSeek(videoSec()+10); };
   $("btnCargarVideo").onclick = function(){ cargarVideo($("inputYoutube").value); };
+  $("btnCodificar").onclick = function(){ document.body.classList.toggle("codificando"); };
   $("btnMasOpciones").onclick = function(){ document.body.classList.toggle("ver-avanzado"); };
   $("btnVerStats").onclick = function(){ document.body.classList.toggle("ver-stats"); };
   $("btnVerPedir").onclick = function(){ document.body.classList.toggle("ver-pedir"); };
