@@ -121,6 +121,23 @@
   <button id="btnReiniciar">Reiniciar</button>
 </header>
 
+<section id="panelPedir" style="margin:10px 12px 0;padding:12px">
+  <h2>📩 Pedir un partido a Mus / meter un vídeo</h2>
+  <div class="fila" style="flex-wrap:wrap;gap:8px">
+    <select id="pedirEquipo" style="padding:9px;border-radius:8px;background:var(--panel2);color:var(--txt);border:1px solid var(--borde)">
+      <option>Sar Opmobility (1ª Autonómica)</option>
+      <option>Sar Globalmar (2ª Autonómica)</option>
+    </select>
+    <input id="pedirRival" placeholder="Rival o fecha (ej.: Arousa, 12/12)" style="flex:1;min-width:200px">
+    <input id="pedirYoutube" placeholder="…o pega aquí el enlace de YouTube del partido" style="flex:2;min-width:260px">
+  </div>
+  <div class="fila" style="margin-top:8px;flex-wrap:wrap;gap:8px">
+    <button id="btnPedirMus" class="grande" style="background:#14532d;border-color:#2fbf71">📋 Preparar petición para Mus</button>
+    <button id="btnCargarPedir" class="grande">▶ Cargar ese vídeo ahora</button>
+    <span class="ayuda">La petición se copia sola: pégala en el chat con Mus y te deja el partido preparado con plantilla, minuto a minuto y saques localizados. Si cargas el vídeo ahora, sincroniza a mano con los botones de ancla en cada saque.</span>
+  </div>
+  <textarea id="pedirTexto" rows="3" style="width:100%;margin-top:8px;display:none;background:var(--panel2);color:var(--txt);border:1px solid var(--borde);border-radius:8px;padding:9px"></textarea>
+</section>
 <main>
   <!-- IZQUIERDA: VÍDEO + SINCRONIZACIÓN + OFICIALES -->
   <section>
@@ -1565,6 +1582,24 @@ function conectar(){
   $("btnMenos10").onclick = function(){ videoSeek(videoSec()-10); };
   $("btnMas10").onclick = function(){ videoSeek(videoSec()+10); };
   $("btnCargarVideo").onclick = function(){ cargarVideo($("inputYoutube").value); };
+  $("btnPedirMus").onclick = function(){
+    var eq = $("pedirEquipo").value, rv = $("pedirRival").value.trim(), yt = $("pedirYoutube").value.trim();
+    var txt = "Mus, prepárame para analizar el partido del " + eq
+      + (rv ? " contra / del " + rv : "")
+      + (yt ? ". Vídeo: " + yt : "")
+      + ". Déjamelo en Delegado Digital con plantilla, minuto a minuto y los dos saques localizados para sincronizar con un botón.";
+    var ta = $("pedirTexto"); ta.value = txt; ta.style.display = "block"; ta.select();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast("📋 Petición copiada: pégala en el chat con Mus"); },
+        function(){ toast("Copia el texto de abajo y pégalo en el chat con Mus"); });
+    } else { document.execCommand("copy"); toast("📋 Petición copiada: pégala en el chat con Mus"); }
+  };
+  $("btnCargarPedir").onclick = function(){
+    var yt = $("pedirYoutube").value.trim();
+    if(!yt){ toast("Pega primero el enlace de YouTube"); return; }
+    $("inputYoutube").value = yt; cargarVideo(yt);
+    toast("▶ Vídeo cargado: sincroniza con los botones de ancla en cada saque");
+  };
   $("btnSyncAuto").onclick = function(){
     estado.ancla1 = 1272; estado.ancla2 = 3895;
     estado.ajusteSeg = 0; estado.pausaAcumuladaSeg = 0; estado.relojPausado = false;
