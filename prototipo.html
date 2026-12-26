@@ -1087,7 +1087,7 @@ function crearPlayer(id){
     videoId: id,
     playerVars: { rel:0, modestbranding:1, start:1272 },
     events: {
-      onReady: function(){ ytListo = true; yt.seekTo(1272, true); yt.pauseVideo(); },
+      onReady: function(){ ytListo = true; yt.cueVideoById({videoId:id, startSeconds:1272}); },
       onError: function(){
         document.getElementById("videoMsg").style.display = "flex";
         document.getElementById("videoMsg").innerHTML =
