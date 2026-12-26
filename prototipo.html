@@ -141,6 +141,9 @@
       <div class="marcador" style="text-align:center"><span id="marcadorOfi">–</span><small>oficial</small></div>
     </div>
     <div class="fila" style="margin-top:7px">
+      <button id="btnSyncAuto" class="grande" style="flex:1;background:#14532d;border-color:#2fbf71">⚓ SINCRONIZAR TODO (saques ya localizados)</button>
+    </div>
+    <div class="fila" style="margin-top:7px">
       <button id="btnAncla1" class="grande">⚓ Aquí empieza la 1ª parte</button>
       <button id="btnAncla2" class="grande">⚓ Aquí empieza la 2ª parte</button>
     </div>
@@ -1561,6 +1564,12 @@ function conectar(){
   $("btnMenos10").onclick = function(){ videoSeek(videoSec()-10); };
   $("btnMas10").onclick = function(){ videoSeek(videoSec()+10); };
   $("btnCargarVideo").onclick = function(){ cargarVideo($("inputYoutube").value); };
+  $("btnSyncAuto").onclick = function(){
+    estado.ancla1 = 1272; estado.ancla2 = 3895;
+    estado.ajusteSeg = 0; estado.pausaAcumuladaSeg = 0; estado.relojPausado = false;
+    guardar(); videoSeek(1272); renderTodo();
+    toast("⚓ Sincronizado: 1ª parte en 21:12 del vídeo y 2ª en 1:04:55. Dale al play.");
+  };
   $("btnAncla1").onclick = function(){
     estado.ancla1 = Math.round(videoSec()-(estado.pausaAcumuladaSeg||0));
     guardar(); renderTodo(); toast("⚓ 1ª parte empieza en el vídeo a las "+fmtReloj(videoSec()));
