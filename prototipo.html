@@ -117,6 +117,7 @@
   .jug .dor{font-size:17px}
   .jug .nom{display:none}
   .jug .est{font-size:10px}
+  body:not(.ver-avanzado) .avanzado{display:none !important}
 </style>
 </head>
 <body>
@@ -126,13 +127,14 @@
   <span class="meta" id="metaPartido"></span>
   <span class="sp"></span>
   <span class="meta" id="guardado"></span>
+  <button id="btnMasOpciones">⚙ Más opciones</button>
   <button id="btnVerStats">📊 Estadísticas</button>
-  <button id="btnVerPedir">📩 Pedir partido</button>
+  <button id="btnVerPedir" class="avanzado">📩 Pedir partido</button>
   <button id="btnInformeIA" style="background:#14532d;border-color:#2fbf71">📥 Descargar análisis para IA</button>
-  <button id="btnExportar">Exportar JSON</button>
-  <button id="btnImportar">Importar JSON</button>
+  <button id="btnExportar" class="avanzado">Exportar JSON</button>
+  <button id="btnImportar" class="avanzado">Importar JSON</button>
   <input type="file" id="fileImportar" accept=".json,application/json" style="display:none">
-  <button id="btnReiniciar">Reiniciar</button>
+  <button id="btnReiniciar" class="avanzado">Reiniciar</button>
 </header>
 
 <section id="panelPedir" style="margin:10px 12px 0;padding:12px">
@@ -161,8 +163,8 @@
       <div id="videoMsg">Sin vídeo cargado.<br>Pega abajo la URL o el ID de YouTube,<br>o codifica en modo sin vídeo (reloj manual).</div>
     </div>
     <div class="fila" style="margin-top:7px">
-      <input id="inputYoutube" placeholder="URL o ID de YouTube" style="flex:1;min-width:150px">
-      <button id="btnCargarVideo">Cargar vídeo</button>
+      <input id="inputYoutube" class="avanzado" placeholder="URL o ID de YouTube" style="flex:1;min-width:150px">
+      <button id="btnCargarVideo" class="avanzado">Cargar vídeo</button>
       <button id="btnPlay">▶ / ⏸ <kbd>Espacio</kbd></button>
       <button id="btnMenos10">−10 s <kbd>←</kbd></button>
       <button id="btnMas10">+10 s <kbd>→</kbd></button>
@@ -179,19 +181,19 @@
       <button id="btnPropuestas" class="grande" style="flex:1;background:#3b2f63;border-color:#8b7cf6">🤖 Cargar propuestas de Mus (10 primeros minutos)</button>
     </div>
     <div class="fila" style="margin-top:7px">
-      <button id="btnAncla1" class="grande">⚓ Aquí empieza la 1ª parte</button>
-      <button id="btnAncla2" class="grande">⚓ Aquí empieza la 2ª parte</button>
+      <button id="btnAncla1" class="grande avanzado">⚓ Aquí empieza la 1ª parte</button>
+      <button id="btnAncla2" class="grande avanzado">⚓ Aquí empieza la 2ª parte</button>
     </div>
     <div class="fila" style="margin-top:6px">
-      <span class="ayuda">Ajuste reloj:</span>
-      <button id="btnRelojMenos">−10 s</button>
-      <button id="btnRelojMas">+10 s</button>
-      <button id="btnPausaReloj">⏸ Pausar reloj de partido (tiempo muerto)</button>
+      <span class="ayuda avanzado">Ajuste reloj:</span>
+      <button id="btnRelojMenos" class="avanzado">−10 s</button>
+      <button id="btnRelojMas" class="avanzado">+10 s</button>
+      <button id="btnPausaReloj" class="avanzado">⏸ Pausar reloj de partido (tiempo muerto)</button>
       <span class="ayuda" id="estadoSync"></span>
     </div>
-    <h2 style="margin-top:12px">Minuto a minuto oficial (federación)</h2>
-    <div id="notasDatos" class="ayuda" style="color:#ffd98a;margin-bottom:6px"></div>
-    <div class="scroll" id="oficiales"></div>
+    <h2 class="avanzado" style="margin-top:12px">Minuto a minuto oficial (federación)</h2>
+    <div id="notasDatos" class="ayuda avanzado" style="color:#ffd98a;margin-bottom:6px"></div>
+    <div class="scroll avanzado" id="oficiales"></div>
   </section>
 
   <!-- CENTRO: PLANTILLA + CODIFICACIÓN -->
@@ -1599,6 +1601,7 @@ function conectar(){
   $("btnMenos10").onclick = function(){ videoSeek(videoSec()-10); };
   $("btnMas10").onclick = function(){ videoSeek(videoSec()+10); };
   $("btnCargarVideo").onclick = function(){ cargarVideo($("inputYoutube").value); };
+  $("btnMasOpciones").onclick = function(){ document.body.classList.toggle("ver-avanzado"); };
   $("btnVerStats").onclick = function(){ document.body.classList.toggle("ver-stats"); };
   $("btnVerPedir").onclick = function(){ document.body.classList.toggle("ver-pedir"); };
   $("btnPedirMus").onclick = function(){
