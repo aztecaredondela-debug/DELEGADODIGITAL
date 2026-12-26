@@ -105,6 +105,18 @@
   #editPanel{display:none;border:1px solid var(--warn);border-radius:9px;padding:8px;margin-top:8px;background:var(--panel2)}
   #editPanel.on{display:block}
   @media (max-width:1200px){ main{grid-template-columns:1fr 1fr} }
+
+  /* Pantalla limpia */
+  #panelPedir{display:none}
+  body.ver-pedir #panelPedir{display:block}
+  body:not(.ver-stats) main{grid-template-columns:minmax(520px,48%) minmax(340px,30%) 1fr}
+  body:not(.ver-stats) #statsWrap, body:not(.ver-stats) #porteroStats,
+  body:not(.ver-stats) #propiasStats, body:not(.ver-stats) #tituloStats{display:none}
+  #plantilla{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px}
+  .jug{min-height:38px;padding:4px 5px}
+  .jug .dor{font-size:17px}
+  .jug .nom{display:none}
+  .jug .est{font-size:10px}
 </style>
 </head>
 <body>
@@ -114,6 +126,8 @@
   <span class="meta" id="metaPartido"></span>
   <span class="sp"></span>
   <span class="meta" id="guardado"></span>
+  <button id="btnVerStats">📊 Estadísticas</button>
+  <button id="btnVerPedir">📩 Pedir partido</button>
   <button id="btnInformeIA" style="background:#14532d;border-color:#2fbf71">📥 Descargar análisis para IA</button>
   <button id="btnExportar">Exportar JSON</button>
   <button id="btnImportar">Importar JSON</button>
@@ -290,7 +304,7 @@
 
   <!-- DERECHA: ESTADÍSTICAS + CRONOLOGÍA -->
   <section>
-    <h2>Estadísticas por jugador</h2>
+    <h2 id="tituloStats">Estadísticas por jugador</h2>
     <div id="statsWrap" style="flex:0 1 auto;overflow-y:auto;max-height:46%"></div>
     <div class="ayuda" id="porteroStats" style="margin:6px 0"></div>
     <div class="ayuda" id="propiasStats" style="margin:6px 0"></div>
@@ -1585,6 +1599,8 @@ function conectar(){
   $("btnMenos10").onclick = function(){ videoSeek(videoSec()-10); };
   $("btnMas10").onclick = function(){ videoSeek(videoSec()+10); };
   $("btnCargarVideo").onclick = function(){ cargarVideo($("inputYoutube").value); };
+  $("btnVerStats").onclick = function(){ document.body.classList.toggle("ver-stats"); };
+  $("btnVerPedir").onclick = function(){ document.body.classList.toggle("ver-pedir"); };
   $("btnPedirMus").onclick = function(){
     var eq = $("pedirEquipo").value, rv = $("pedirRival").value.trim(), yt = $("pedirYoutube").value.trim();
     var txt = "Mus, prepárame para analizar el partido del " + eq
