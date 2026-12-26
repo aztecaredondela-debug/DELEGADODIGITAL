@@ -190,7 +190,7 @@
       <button id="btnSyncAuto" class="grande" style="flex:1;background:#14532d;border-color:#2fbf71">⚓ SINCRONIZAR TODO (saques ya localizados)</button>
     </div>
     <div class="fila" style="margin-top:7px">
-      <button id="btnPropuestas" class="grande" style="flex:1;background:#3b2f63;border-color:#8b7cf6">🤖 Cargar propuestas de Mus (10 primeros minutos)</button>
+      <button id="btnPropuestas" class="grande" style="flex:1;background:#3b2f63;border-color:#8b7cf6">🤖 Cargar propuestas de Mus (todos los goles)</button>
     </div>
     <div class="fila" style="margin-top:7px">
       <button id="btnAncla1" class="grande avanzado">⚓ Aquí empieza la 1ª parte</button>
@@ -330,58 +330,48 @@
 
 <script>
 var PARTIDO = {
- "ejemplo": false,
- "competicion": "1ª Autonómica · Liga Regular · Grupo Unico",
- "jornada": "Jornada 10",
- "fecha": "13/12/2026",
- "hora": "17:30",
+ "local": "Sar Opmobility",
+ "visitante": "BM Linea 21 Lignum Plus",
+ "competicion": "1ª Autonómica · Jornada 6",
+ "fecha": "7/11/2026 19:30",
  "pabellon": "Pabellón Municipal de Redondela «A Bombonera»",
- "local": "SAR OPMOBILITY",
- "rival": "PARRILADA LA RONDA ARTEIXO",
- "resultado": "34–20",
- "descanso": "19–9",
- "youtubeId": "Ygn0kPbQNAM",
- "youtubeTitulo": "SAR OPmobility 🆚 BM.ARTEIXO",
- "youtubeCanal": "SAR Balonman TV",
- "youtubeDuracion": "1:42:54",
- "notasDatos": [
-  "Dorsales del acta (difieren de la plantilla en Sergio 90, Eloy 97 y Roi 8). El portero no viene marcado: elígelo tú en la app."
- ],
+ "resultado": "34–27",
+ "descanso": "17–16",
+ "youtubeId": "ldfzgy8Mooc",
+ "saques": {
+  "ancla1": 952,
+  "ancla2": 3712
+ },
  "alineacionLocal": [
   {
-   "dorsal": 1,
-   "nombre": "Pablo Sanchez Nogueira",
-   "golesActa": 0
+   "dorsal": 8,
+   "nombre": "Manuel Perez Villar",
+   "golesActa": 4
   },
   {
    "dorsal": 14,
    "nombre": "Lucas Vidal Lopez",
-   "golesActa": 4
+   "golesActa": 3
   },
   {
    "dorsal": 15,
    "nombre": "Adolfo Fernandez Mariño",
-   "golesActa": 4
+   "golesActa": 0
+  },
+  {
+   "dorsal": 18,
+   "nombre": "Eloy Krook Castaño",
+   "golesActa": 2
   },
   {
    "dorsal": 21,
    "nombre": "Javier Rivas Aldao",
-   "golesActa": 2
+   "golesActa": 3
   },
   {
    "dorsal": 33,
    "nombre": "Jose Alberto Carballido Lopez",
-   "golesActa": 1
-  },
-  {
-   "dorsal": 34,
-   "nombre": "Roman Lago Rodriguez",
-   "golesActa": 1
-  },
-  {
-   "dorsal": 41,
-   "nombre": "Lois Lago Docampo",
-   "golesActa": 5
+   "golesActa": 0
   },
   {
    "dorsal": 42,
@@ -391,256 +381,354 @@ var PARTIDO = {
   {
    "dorsal": 45,
    "nombre": "Hector Rodriguez Garcia",
+   "golesActa": 3
+  },
+  {
+   "dorsal": 51,
+   "nombre": "Miguel Couñago Bastos",
    "golesActa": 0
   },
   {
    "dorsal": 62,
    "nombre": "Alan Sergio Castro Torres",
-   "golesActa": 1
+   "golesActa": 2
   },
   {
    "dorsal": 65,
    "nombre": "Manuel Rodriguez Muiños",
-   "golesActa": 2
+   "golesActa": 4
   },
   {
    "dorsal": 69,
    "nombre": "Guillermo Lago Lago",
-   "golesActa": 6
+   "golesActa": 8
   },
   {
    "dorsal": 90,
    "nombre": "Sergio San Millan Conde",
-   "golesActa": 4
+   "golesActa": 3
   },
   {
-   "dorsal": 96,
-   "nombre": "Iago Vidal Ribeiro",
-   "golesActa": 4
-  },
-  {
-   "dorsal": 97,
-   "nombre": "Eloy Krook Castaño",
-   "golesActa": 0
-  }
- ],
- "alineacionRival": [
-  {
-   "dorsal": 2,
-   "nombre": "Teo Lopez Santos",
+   "dorsal": 93,
+   "nombre": "Pedro Ferreras Covelo",
    "golesActa": 2
-  },
-  {
-   "dorsal": 5,
-   "nombre": "Alex Tajes Alonso",
-   "golesActa": 0
-  },
-  {
-   "dorsal": 6,
-   "nombre": "Daniel Garcia Gonzalez",
-   "golesActa": 2
-  },
-  {
-   "dorsal": 8,
-   "nombre": "Roi Fernandez Nuñez",
-   "golesActa": 5
-  },
-  {
-   "dorsal": 12,
-   "nombre": "Hugo Diaz Villar",
-   "golesActa": 0
-  },
-  {
-   "dorsal": 18,
-   "nombre": "Jorge Outon Ramos",
-   "golesActa": 1
-  },
-  {
-   "dorsal": 19,
-   "nombre": "Diego Piñera Losada",
-   "golesActa": 0
-  },
-  {
-   "dorsal": 22,
-   "nombre": "Hugo Rodriguez Ponte",
-   "golesActa": 2
-  },
-  {
-   "dorsal": 28,
-   "nombre": "Ivan Sousa Gerpe",
-   "golesActa": 2
-  },
-  {
-   "dorsal": 31,
-   "nombre": "Xoel Insua Gomez",
-   "golesActa": 2
-  },
-  {
-   "dorsal": 33,
-   "nombre": "Manuel Gomez Pensado",
-   "golesActa": 0
-  },
-  {
-   "dorsal": 47,
-   "nombre": "Hugo Martinez Suarez",
-   "golesActa": 2
-  },
-  {
-   "dorsal": 76,
-   "nombre": "Diego del Rio Frade",
-   "golesActa": 0
-  },
-  {
-   "dorsal": 97,
-   "nombre": "Miguel Angel Barbeira Vilar",
-   "golesActa": 0
   },
   {
    "dorsal": 98,
-   "nombre": "Lucas Sanchez Pazo",
+   "nombre": "Carlos Figueroa Dominguez",
+   "golesActa": 0
+  }
+ ],
+ "alineacionVisitante": [
+  {
+   "dorsal": 2,
+   "nombre": "Mateo Curto Koukoulis",
    "golesActa": 2
+  },
+  {
+   "dorsal": 10,
+   "nombre": "Mateo Martin Perez",
+   "golesActa": 11
+  },
+  {
+   "dorsal": 12,
+   "nombre": "Carlos del Pino Fernandez",
+   "golesActa": 0
+  },
+  {
+   "dorsal": 14,
+   "nombre": "Miguel Mouriño Fernandez",
+   "golesActa": 0
+  },
+  {
+   "dorsal": 19,
+   "nombre": "Aaron Vidal Triñanes",
+   "golesActa": 1
+  },
+  {
+   "dorsal": 25,
+   "nombre": "Juan Gonzalez Paz",
+   "golesActa": 2
+  },
+  {
+   "dorsal": 30,
+   "nombre": "Roi Tarrio Outeiriño",
+   "golesActa": 0
+  },
+  {
+   "dorsal": 32,
+   "nombre": "Manuel Zas Lamas",
+   "golesActa": 0
+  },
+  {
+   "dorsal": 34,
+   "nombre": "Dacio Oviaño Botana",
+   "golesActa": 0
+  },
+  {
+   "dorsal": 52,
+   "nombre": "Pedro Gonzalez Paz",
+   "golesActa": 6
+  },
+  {
+   "dorsal": 56,
+   "nombre": "Alejandro Vilariño Lorenzo",
+   "golesActa": 1
+  },
+  {
+   "dorsal": 64,
+   "nombre": "Anton Mogin Perez",
+   "golesActa": 4
+  },
+  {
+   "dorsal": 68,
+   "nombre": "Victor Sala Davila",
+   "golesActa": 0
+  },
+  {
+   "dorsal": 82,
+   "nombre": "Marko Valcarcel Barreiro",
+   "golesActa": 0
   }
  ],
  "eventosOficiales": [
   {
    "minuto": 1,
    "tipo": "gol",
-   "jugador": "Iago Vidal Ribeiro",
+   "jugador": "Eloy Krook Castaño",
    "equipo": "local",
    "marcador": "1–0"
   },
   {
    "minuto": 2,
    "tipo": "gol",
-   "jugador": "Sergio San Millan Conde",
+   "jugador": "Manuel Perez Villar",
    "equipo": "local",
    "marcador": "2–0"
   },
   {
-   "minuto": 2,
+   "minuto": 3,
    "tipo": "gol",
-   "jugador": "Iago Vidal Ribeiro",
+   "jugador": "Pedro Ferreras Covelo",
    "equipo": "local",
    "marcador": "3–0"
   },
   {
-   "minuto": 3,
-   "tipo": "gol",
-   "jugador": "Lois Lago Docampo",
-   "equipo": "local",
-   "marcador": "4–0"
+   "minuto": 4,
+   "tipo": "gol_7m",
+   "jugador": "Mateo Martin Perez",
+   "equipo": "visitante",
+   "marcador": "3–1"
   },
   {
-   "minuto": 5,
+   "minuto": 4,
    "tipo": "gol",
-   "jugador": "Sergio San Millan Conde",
-   "equipo": "local",
-   "marcador": "5–0"
+   "jugador": "Pedro Gonzalez Paz",
+   "equipo": "visitante",
+   "marcador": "3–2"
   },
   {
-   "minuto": 8,
+   "minuto": 6,
    "tipo": "gol",
-   "jugador": "Lois Lago Docampo",
+   "jugador": "Mateo Martin Perez",
+   "equipo": "visitante",
+   "marcador": "3–3"
+  },
+  {
+   "minuto": 6,
+   "tipo": "gol",
+   "jugador": "Manuel Rodriguez Muiños",
    "equipo": "local",
-   "marcador": "6–0"
+   "marcador": "4–3"
+  },
+  {
+   "minuto": 7,
+   "tipo": "gol",
+   "jugador": "Javier Rivas Aldao",
+   "equipo": "local",
+   "marcador": "5–3"
+  },
+  {
+   "minuto": 7,
+   "tipo": "gol",
+   "jugador": "Anton Mogin Perez",
+   "equipo": "visitante",
+   "marcador": "5–4"
+  },
+  {
+   "minuto": 7,
+   "tipo": "gol",
+   "jugador": "Manuel Perez Villar",
+   "equipo": "local",
+   "marcador": "6–4"
   },
   {
    "minuto": 9,
-   "tipo": "gol",
-   "jugador": "Daniel Garcia Gonzalez",
+   "tipo": "amonestacion",
+   "jugador": "Dacio Oviaño Botana",
    "equipo": "visitante",
-   "marcador": "6–1"
+   "marcador": ""
   },
   {
    "minuto": 10,
    "tipo": "gol",
-   "jugador": "Lucas Sanchez Pazo",
+   "jugador": "Aaron Vidal Triñanes",
    "equipo": "visitante",
-   "marcador": "6–2"
+   "marcador": "6–5"
+  },
+  {
+   "minuto": 10,
+   "tipo": "gol",
+   "jugador": "Guillermo Lago Lago",
+   "equipo": "local",
+   "marcador": "7–5"
   },
   {
    "minuto": 11,
    "tipo": "gol",
-   "jugador": "Sergio San Millan Conde",
+   "jugador": "Pedro Ferreras Covelo",
    "equipo": "local",
-   "marcador": "7–2"
+   "marcador": "8–5"
   },
   {
    "minuto": 12,
    "tipo": "gol",
-   "jugador": "Guillermo Lago Lago",
-   "equipo": "local",
-   "marcador": "8–2"
+   "jugador": "Anton Mogin Perez",
+   "equipo": "visitante",
+   "marcador": "8–6"
   },
   {
    "minuto": 13,
-   "tipo": "exclusion",
-   "jugador": "Lucas Sanchez Pazo",
-   "equipo": "visitante",
-   "marcador": ""
+   "tipo": "gol",
+   "jugador": "Manuel Perez Villar",
+   "equipo": "local",
+   "marcador": "9–6"
   },
   {
    "minuto": 14,
    "tipo": "gol",
-   "jugador": "Iago Vidal Ribeiro",
+   "jugador": "Lucas Vidal Lopez",
    "equipo": "local",
-   "marcador": "9–2"
+   "marcador": "10–6"
   },
   {
-   "minuto": 16,
+   "minuto": 15,
    "tipo": "tiempo_muerto",
    "jugador": "",
    "equipo": "visitante",
    "marcador": ""
   },
   {
-   "minuto": 17,
-   "tipo": "exclusion",
-   "jugador": "Alan Sergio Castro Torres",
+   "minuto": 15,
+   "tipo": "gol",
+   "jugador": "Mateo Martin Perez",
+   "equipo": "visitante",
+   "marcador": "10–7"
+  },
+  {
+   "minuto": 15,
+   "tipo": "gol",
+   "jugador": "Guillermo Lago Lago",
    "equipo": "local",
-   "marcador": ""
+   "marcador": "11–7"
+  },
+  {
+   "minuto": 16,
+   "tipo": "gol",
+   "jugador": "Mateo Martin Perez",
+   "equipo": "visitante",
+   "marcador": "11–8"
   },
   {
    "minuto": 17,
-   "tipo": "gol_7m",
-   "jugador": "Ivan Sousa Gerpe",
+   "tipo": "gol",
+   "jugador": "Alan Sergio Castro Torres",
+   "equipo": "local",
+   "marcador": "12–8"
+  },
+  {
+   "minuto": 17,
+   "tipo": "gol",
+   "jugador": "Anton Mogin Perez",
    "equipo": "visitante",
-   "marcador": "9–3"
+   "marcador": "12–9"
   },
   {
    "minuto": 18,
-   "tipo": "gol",
-   "jugador": "Roi Fernandez Nuñez",
+   "tipo": "exclusion",
+   "jugador": "Dacio Oviaño Botana",
    "equipo": "visitante",
-   "marcador": "9–4"
+   "marcador": ""
   },
   {
    "minuto": 19,
    "tipo": "gol",
-   "jugador": "Adolfo Fernandez Mariño",
+   "jugador": "Javier Rivas Aldao",
    "equipo": "local",
-   "marcador": "10–4"
+   "marcador": "13–9"
   },
   {
-   "minuto": 21,
+   "minuto": 20,
    "tipo": "gol",
-   "jugador": "Adolfo Fernandez Mariño",
-   "equipo": "local",
-   "marcador": "11–4"
-  },
-  {
-   "minuto": 21,
-   "tipo": "gol",
-   "jugador": "Roi Fernandez Nuñez",
+   "jugador": "Pedro Gonzalez Paz",
    "equipo": "visitante",
-   "marcador": "11–5"
+   "marcador": "13–10"
+  },
+  {
+   "minuto": 20,
+   "tipo": "gol",
+   "jugador": "Lucas Vidal Lopez",
+   "equipo": "local",
+   "marcador": "14–10"
+  },
+  {
+   "minuto": 21,
+   "tipo": "gol_7m",
+   "jugador": "Mateo Martin Perez",
+   "equipo": "visitante",
+   "marcador": "14–11"
   },
   {
    "minuto": 22,
    "tipo": "gol",
-   "jugador": "Lucas Vidal Lopez",
+   "jugador": "Pedro Gonzalez Paz",
+   "equipo": "visitante",
+   "marcador": "14–12"
+  },
+  {
+   "minuto": 22,
+   "tipo": "exclusion",
+   "jugador": "Pedro Ferreras Covelo",
    "equipo": "local",
-   "marcador": "12–5"
+   "marcador": ""
+  },
+  {
+   "minuto": 22,
+   "tipo": "exclusion",
+   "jugador": "Manuel Zas Lamas",
+   "equipo": "visitante",
+   "marcador": ""
+  },
+  {
+   "minuto": 23,
+   "tipo": "gol",
+   "jugador": "Sergio San Millan Conde",
+   "equipo": "local",
+   "marcador": "15–12"
+  },
+  {
+   "minuto": 23,
+   "tipo": "gol",
+   "jugador": "Manuel Perez Villar",
+   "equipo": "local",
+   "marcador": "16–12"
+  },
+  {
+   "minuto": 24,
+   "tipo": "gol",
+   "jugador": "Alejandro Vilariño Lorenzo",
+   "equipo": "visitante",
+   "marcador": "16–13"
   },
   {
    "minuto": 24,
@@ -650,313 +738,297 @@ var PARTIDO = {
    "marcador": ""
   },
   {
-   "minuto": 24,
-   "tipo": "gol",
-   "jugador": "Javier Rivas Aldao",
-   "equipo": "local",
-   "marcador": "13–5"
-  },
-  {
    "minuto": 25,
    "tipo": "gol",
-   "jugador": "Teo Lopez Santos",
+   "jugador": "Pedro Gonzalez Paz",
    "equipo": "visitante",
-   "marcador": "13–6"
+   "marcador": "16–14"
   },
   {
-   "minuto": 25,
-   "tipo": "gol",
-   "jugador": "Jose Alberto Carballido Lopez",
+   "minuto": 27,
+   "tipo": "gol_7m",
+   "jugador": "Sergio San Millan Conde",
    "equipo": "local",
-   "marcador": "14–6"
-  },
-  {
-   "minuto": 26,
-   "tipo": "gol",
-   "jugador": "Roman Lago Rodriguez",
-   "equipo": "local",
-   "marcador": "15–6"
-  },
-  {
-   "minuto": 26,
-   "tipo": "gol",
-   "jugador": "Roi Fernandez Nuñez",
-   "equipo": "visitante",
-   "marcador": "15–7"
-  },
-  {
-   "minuto": 26,
-   "tipo": "exclusion",
-   "jugador": "Jorge Outon Ramos",
-   "equipo": "visitante",
-   "marcador": ""
-  },
-  {
-   "minuto": 26,
-   "tipo": "gol",
-   "jugador": "Javier Rivas Aldao",
-   "equipo": "local",
-   "marcador": "16–7"
+   "marcador": "17–14"
   },
   {
    "minuto": 27,
    "tipo": "gol",
-   "jugador": "Adolfo Fernandez Mariño",
-   "equipo": "local",
-   "marcador": "17–7"
-  },
-  {
-   "minuto": 29,
-   "tipo": "gol",
-   "jugador": "Manuel Rodriguez Muiños",
-   "equipo": "local",
-   "marcador": "18–7"
-  },
-  {
-   "minuto": 30,
-   "tipo": "gol",
-   "jugador": "Manuel Rodriguez Muiños",
-   "equipo": "local",
-   "marcador": "19–7"
-  },
-  {
-   "minuto": 30,
-   "tipo": "gol",
-   "jugador": "Jorge Outon Ramos",
+   "jugador": "Mateo Martin Perez",
    "equipo": "visitante",
-   "marcador": "19–8"
+   "marcador": "17–15"
+  },
+  {
+   "minuto": 28,
+   "tipo": "gol",
+   "jugador": "Mateo Martin Perez",
+   "equipo": "visitante",
+   "marcador": "17–16"
   },
   {
    "minuto": 30,
-   "tipo": "gol",
-   "jugador": "Hugo Martinez Suarez",
-   "equipo": "visitante",
-   "marcador": "19–9"
+   "tipo": "lanzamiento_fallado",
+   "jugador": "Sergio San Millan Conde",
+   "equipo": "local",
+   "marcador": ""
   },
   {
    "minuto": 31,
    "tipo": "gol",
-   "jugador": "Lucas Vidal Lopez",
-   "equipo": "local",
-   "marcador": "20–9"
-  },
-  {
-   "minuto": 32,
-   "tipo": "gol",
-   "jugador": "Hugo Rodriguez Ponte",
+   "jugador": "Mateo Martin Perez",
    "equipo": "visitante",
-   "marcador": "20–10"
+   "marcador": "17–17"
+  },
+  {
+   "minuto": 31,
+   "tipo": "gol",
+   "jugador": "Manuel Rodriguez Muiños",
+   "equipo": "local",
+   "marcador": "18–17"
   },
   {
    "minuto": 32,
    "tipo": "gol",
-   "jugador": "Alan Sergio Castro Torres",
+   "jugador": "Manuel Rodriguez Muiños",
    "equipo": "local",
-   "marcador": "21–10"
+   "marcador": "19–17"
   },
   {
    "minuto": 33,
    "tipo": "exclusion",
-   "jugador": "Lucas Sanchez Pazo",
-   "equipo": "visitante",
+   "jugador": "Pedro Ferreras Covelo",
+   "equipo": "local",
    "marcador": ""
   },
   {
-   "minuto": 37,
-   "tipo": "exclusion",
-   "jugador": "Alex Tajes Alonso",
+   "minuto": 34,
+   "tipo": "gol",
+   "jugador": "Mateo Curto Koukoulis",
    "equipo": "visitante",
+   "marcador": "19–18"
+  },
+  {
+   "minuto": 35,
+   "tipo": "gol",
+   "jugador": "Mateo Martin Perez",
+   "equipo": "visitante",
+   "marcador": "19–19"
+  },
+  {
+   "minuto": 37,
+   "tipo": "gol_7m",
+   "jugador": "Manuel Rodriguez Muiños",
+   "equipo": "local",
+   "marcador": "20–19"
+  },
+  {
+   "minuto": 38,
+   "tipo": "exclusion",
+   "jugador": "Adolfo Fernandez Mariño",
+   "equipo": "local",
    "marcador": ""
   },
   {
    "minuto": 38,
-   "tipo": "gol_7m",
-   "jugador": "Hugo Martinez Suarez",
+   "tipo": "gol",
+   "jugador": "Mateo Curto Koukoulis",
    "equipo": "visitante",
-   "marcador": "21–11"
+   "marcador": "20–20"
   },
   {
    "minuto": 38,
    "tipo": "gol",
    "jugador": "Guillermo Lago Lago",
    "equipo": "local",
-   "marcador": "22–11"
-  },
-  {
-   "minuto": 39,
-   "tipo": "gol",
-   "jugador": "Lois Lago Docampo",
-   "equipo": "local",
-   "marcador": "23–11"
-  },
-  {
-   "minuto": 39,
-   "tipo": "gol",
-   "jugador": "Lucas Vidal Lopez",
-   "equipo": "local",
-   "marcador": "24–11"
+   "marcador": "21–20"
   },
   {
    "minuto": 40,
    "tipo": "gol",
-   "jugador": "Lucas Sanchez Pazo",
-   "equipo": "visitante",
-   "marcador": "24–12"
+   "jugador": "Guillermo Lago Lago",
+   "equipo": "local",
+   "marcador": "22–20"
   },
   {
    "minuto": 41,
-   "tipo": "exclusion",
-   "jugador": "Manuel Rodriguez Muiños",
-   "equipo": "local",
-   "marcador": ""
+   "tipo": "gol",
+   "jugador": "Anton Mogin Perez",
+   "equipo": "visitante",
+   "marcador": "22–21"
   },
   {
    "minuto": 42,
-   "tipo": "gol",
-   "jugador": "Lucas Vidal Lopez",
-   "equipo": "local",
-   "marcador": "25–12"
+   "tipo": "gol_7m",
+   "jugador": "Mateo Martin Perez",
+   "equipo": "visitante",
+   "marcador": "22–22"
   },
   {
    "minuto": 44,
    "tipo": "gol",
-   "jugador": "Lois Lago Docampo",
+   "jugador": "Hector Rodriguez Garcia",
    "equipo": "local",
-   "marcador": "26–12"
+   "marcador": "23–22"
   },
   {
-   "minuto": 45,
-   "tipo": "tiempo_muerto",
-   "jugador": "",
+   "minuto": 44,
+   "tipo": "gol",
+   "jugador": "Sergio San Millan Conde",
+   "equipo": "local",
+   "marcador": "24–22"
+  },
+  {
+   "minuto": 46,
+   "tipo": "exclusion",
+   "jugador": "Manuel Zas Lamas",
    "equipo": "visitante",
    "marcador": ""
   },
   {
    "minuto": 46,
    "tipo": "gol",
-   "jugador": "Roi Fernandez Nuñez",
+   "jugador": "Guillermo Lago Lago",
+   "equipo": "local",
+   "marcador": "25–22"
+  },
+  {
+   "minuto": 46,
+   "tipo": "tiempo_muerto",
+   "jugador": "",
    "equipo": "visitante",
-   "marcador": "26–13"
+   "marcador": ""
   },
   {
    "minuto": 47,
    "tipo": "gol",
-   "jugador": "Daniel Garcia Gonzalez",
-   "equipo": "visitante",
-   "marcador": "26–14"
-  },
-  {
-   "minuto": 47,
-   "tipo": "gol",
-   "jugador": "Hugo Rodriguez Ponte",
-   "equipo": "visitante",
-   "marcador": "26–15"
+   "jugador": "Guillermo Lago Lago",
+   "equipo": "local",
+   "marcador": "26–22"
   },
   {
    "minuto": 48,
    "tipo": "gol",
-   "jugador": "Sergio San Millan Conde",
-   "equipo": "local",
-   "marcador": "27–15"
-  },
-  {
-   "minuto": 48,
-   "tipo": "gol",
-   "jugador": "Teo Lopez Santos",
+   "jugador": "Pedro Gonzalez Paz",
    "equipo": "visitante",
-   "marcador": "27–16"
-  },
-  {
-   "minuto": 49,
-   "tipo": "gol",
-   "jugador": "Adolfo Fernandez Mariño",
-   "equipo": "local",
-   "marcador": "28–16"
+   "marcador": "26–23"
   },
   {
    "minuto": 50,
    "tipo": "lanzamiento_fallado",
-   "jugador": "Hugo Martinez Suarez",
-   "equipo": "visitante",
+   "jugador": "Manuel Rodriguez Muiños",
+   "equipo": "local",
    "marcador": ""
   },
   {
    "minuto": 51,
    "tipo": "gol",
-   "jugador": "Lois Lago Docampo",
+   "jugador": "Eloy Krook Castaño",
    "equipo": "local",
-   "marcador": "29–16"
+   "marcador": "27–23"
   },
   {
-   "minuto": 52,
-   "tipo": "gol",
-   "jugador": "Guillermo Lago Lago",
+   "minuto": 54,
+   "tipo": "tiempo_muerto",
+   "jugador": "",
    "equipo": "local",
-   "marcador": "30–16"
-  },
-  {
-   "minuto": 52,
-   "tipo": "gol",
-   "jugador": "Xoel Insua Gomez",
-   "equipo": "visitante",
-   "marcador": "30–17"
-  },
-  {
-   "minuto": 53,
-   "tipo": "gol",
-   "jugador": "Guillermo Lago Lago",
-   "equipo": "local",
-   "marcador": "31–17"
+   "marcador": ""
   },
   {
    "minuto": 54,
    "tipo": "gol",
    "jugador": "Guillermo Lago Lago",
    "equipo": "local",
-   "marcador": "32–17"
+   "marcador": "28–23"
+  },
+  {
+   "minuto": 54,
+   "tipo": "tiempo_muerto",
+   "jugador": "",
+   "equipo": "visitante",
+   "marcador": ""
+  },
+  {
+   "minuto": 55,
+   "tipo": "gol",
+   "jugador": "Juan Gonzalez Paz",
+   "equipo": "visitante",
+   "marcador": "28–24"
+  },
+  {
+   "minuto": 55,
+   "tipo": "gol",
+   "jugador": "Guillermo Lago Lago",
+   "equipo": "local",
+   "marcador": "29–24"
+  },
+  {
+   "minuto": 56,
+   "tipo": "gol_7m",
+   "jugador": "Javier Rivas Aldao",
+   "equipo": "local",
+   "marcador": "30–24"
+  },
+  {
+   "minuto": 56,
+   "tipo": "gol",
+   "jugador": "Mateo Martin Perez",
+   "equipo": "visitante",
+   "marcador": "30–25"
   },
   {
    "minuto": 57,
-   "tipo": "exclusion",
-   "jugador": "Adolfo Fernandez Mariño",
+   "tipo": "gol",
+   "jugador": "Hector Rodriguez Garcia",
    "equipo": "local",
+   "marcador": "31–25"
+  },
+  {
+   "minuto": 57,
+   "tipo": "gol",
+   "jugador": "Pedro Gonzalez Paz",
+   "equipo": "visitante",
+   "marcador": "31–26"
+  },
+  {
+   "minuto": 58,
+   "tipo": "gol",
+   "jugador": "Juan Gonzalez Paz",
+   "equipo": "visitante",
+   "marcador": "31–27"
+  },
+  {
+   "minuto": 58,
+   "tipo": "gol",
+   "jugador": "Lucas Vidal Lopez",
+   "equipo": "local",
+   "marcador": "32–27"
+  },
+  {
+   "minuto": 59,
+   "tipo": "exclusion",
+   "jugador": "Miguel Mouriño Fernandez",
+   "equipo": "visitante",
    "marcador": ""
   },
   {
    "minuto": 59,
    "tipo": "gol",
-   "jugador": "Roi Fernandez Nuñez",
-   "equipo": "visitante",
-   "marcador": "32–18"
-  },
-  {
-   "minuto": 59,
-   "tipo": "gol",
-   "jugador": "Guillermo Lago Lago",
+   "jugador": "Alan Sergio Castro Torres",
    "equipo": "local",
-   "marcador": "33–18"
-  },
-  {
-   "minuto": 60,
-   "tipo": "gol_7m",
-   "jugador": "Ivan Sousa Gerpe",
-   "equipo": "visitante",
-   "marcador": "33–19"
+   "marcador": "33–27"
   },
   {
    "minuto": 60,
    "tipo": "gol",
-   "jugador": "Iago Vidal Ribeiro",
+   "jugador": "Hector Rodriguez Garcia",
    "equipo": "local",
-   "marcador": "34–19"
-  },
-  {
-   "minuto": 60,
-   "tipo": "gol",
-   "jugador": "Xoel Insua Gomez",
-   "equipo": "visitante",
-   "marcador": "34–20"
+   "marcador": "34–27"
   }
+ ],
+ "notasDatos": [
+  "Acta verificada con control de calidad: marcador, descanso, progresión y goles por jugador cuadran.",
+  "Saques localizados por marcador sobreimpreso: 1ª parte en 15:52 del vídeo, 2ª en 1:01:52.",
+  "Tiempos de propuestas estimados desde el minuto del acta hasta confirmarlos en vídeo."
  ]
 };
 </script>
@@ -1130,9 +1202,9 @@ window.onYouTubeIframeAPIReady = function(){
 function crearPlayer(id){
   yt = new YT.Player("ytPlayer", {
     videoId: id,
-    playerVars: { rel:0, modestbranding:1, start:1272 },
+    playerVars: { rel:0, modestbranding:1, start:(PARTIDO.saques?PARTIDO.saques.ancla1:0) },
     events: {
-      onReady: function(){ ytListo = true; yt.cueVideoById({videoId:id, startSeconds:1272}); },
+      onReady: function(){ ytListo = true; yt.cueVideoById({videoId:id, startSeconds:(PARTIDO.saques?PARTIDO.saques.ancla1:0)}); },
       onError: function(){
         document.getElementById("videoMsg").style.display = "flex";
         document.getElementById("videoMsg").innerHTML =
@@ -1641,36 +1713,38 @@ function conectar(){
     $("inputYoutube").value = yt; cargarVideo(yt);
     toast("▶ Vídeo cargado: sincroniza con los botones de ancla en cada saque");
   };
+  function videoDeMatchSec(ms){
+    if(ms<=1800) return PARTIDO.saques.ancla1+ms;
+    return PARTIDO.saques.ancla2+(ms-1800);
+  }
   $("btnPropuestas").onclick = function(){
-    var propuestas = [
-      {min:1, seg:56, tipo:"gol", dorsal:96, origen:"6 m", nota:"1-0 Iago Vidal, pivote, segundo 56 (confirmado por Santos)"},
-      {min:2, tipo:"gol", dorsal:90, nota:"2-0 Sergio San Millán (oficial)"},
-      {min:2, tipo:"gol", dorsal:96, nota:"3-0 Iago Vidal (oficial)"},
-      {min:3, tipo:"gol", dorsal:41, nota:"4-0 Lois Lago (oficial)"},
-      {min:5, seg:269, tipo:"gol", dorsal:90, nota:"5-0 Sergio San Millán, 4:29 (confirmado por Santos)"},
-      {min:8, tipo:"gol", dorsal:41, nota:"6-0 Lois Lago (oficial)"},
-      {min:9, tipo:"gol_rival", dorsal:null, nota:"6-1 Daniel García, Arteixo (oficial)"},
-      {min:10, tipo:"gol_rival", dorsal:null, nota:"6-2 Lucas Sánchez, Arteixo (oficial)"}
-    ];
+    var dorsales = {};
+    PARTIDO.alineacionLocal.forEach(function(j){ dorsales[j.nombre]=j.dorsal; });
+    var propuestas = PARTIDO.eventosOficiales.filter(function(e){ return e.tipo.indexOf("gol")===0; }).map(function(e){
+      return { min:e.minuto, tipo:e.equipo==="local"?"gol":"gol_rival",
+        dorsal:e.equipo==="local"?(dorsales[e.jugador]||null):null,
+        origen:e.tipo==="gol_7m"?"7 m":"",
+        nota:e.marcador+" "+e.jugador+" (acta verificada; segundo estimado)" };
+    });
     var nuevas = 0;
     propuestas.forEach(function(p){
-      var matchSec = p.seg!=null ? p.seg : p.min*60-5;
+      var matchSec = p.min*60-30;
       var existe = estado.eventos.filter(function(e){ return e.propuesta && e.tipo===p.tipo && Math.abs(e.matchSec-matchSec)<90 && (e.dorsal===p.dorsal || p.min===1); })[0];
-      if(existe){ existe.matchSec = matchSec; existe.videoSec = 1272+matchSec; existe.dorsal = p.dorsal; existe.nota = p.nota; if(p.origen) existe.origen = p.origen; return; }
+      if(existe){ existe.matchSec = matchSec; existe.videoSec = videoDeMatchSec(matchSec); existe.dorsal = p.dorsal; existe.nota = p.nota; if(p.origen) existe.origen = p.origen; return; }
       estado.eventos.push({ id: estado.siguienteId++, tipo:p.tipo, dorsal:p.dorsal,
-        matchSec:matchSec, videoSec:1272+matchSec, origen:p.origen||"", destino:"",
+        matchSec:matchSec, videoSec:videoDeMatchSec(matchSec), origen:p.origen||"", destino:"",
         pendiente:true, propuesta:true, nota:p.nota });
       nuevas++;
     });
-    estado.ancla1 = 1272; estado.ancla2 = 3895; estado.ajusteSeg = 0;
+    estado.ancla1 = PARTIDO.saques.ancla1; estado.ancla2 = PARTIDO.saques.ancla2; estado.ajusteSeg = 0;
     guardar(); renderTodo();
     toast(nuevas ? ("🤖 "+nuevas+" propuestas cargadas: pincha cada una, mira la jugada y completa la zona") : "Las propuestas ya estaban cargadas");
   };
   $("btnSyncAuto").onclick = function(){
-    estado.ancla1 = 1272; estado.ancla2 = 3895;
+    estado.ancla1 = PARTIDO.saques.ancla1; estado.ancla2 = PARTIDO.saques.ancla2;
     estado.ajusteSeg = 0; estado.pausaAcumuladaSeg = 0; estado.relojPausado = false;
-    guardar(); videoSeek(1272); if(yt && ytListo) setTimeout(function(){ yt.pauseVideo(); }, 400); renderTodo();
-    toast("⚓ Sincronizado: 1ª parte en 21:12 del vídeo y 2ª en 1:04:55. Dale al play.");
+    guardar(); videoSeek(PARTIDO.saques.ancla1); if(yt && ytListo) setTimeout(function(){ yt.pauseVideo(); }, 400); renderTodo();
+    toast("⚓ Sincronizado con los saques localizados por Mus. Dale al play.");
   };
   $("btnAncla1").onclick = function(){
     estado.ancla1 = Math.round(videoSec()-(estado.pausaAcumuladaSeg||0));
