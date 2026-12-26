@@ -1617,8 +1617,8 @@ function conectar(){
     var nuevas = 0;
     propuestas.forEach(function(p){
       var matchSec = p.min*60-5;
-      var existe = estado.eventos.filter(function(e){ return e.propuesta && e.tipo===p.tipo && e.dorsal===p.dorsal && Math.abs(e.matchSec-matchSec)<90; })[0];
-      if(existe){ existe.matchSec = matchSec; existe.videoSec = 1272+matchSec; return; }
+      var existe = estado.eventos.filter(function(e){ return e.propuesta && e.tipo===p.tipo && Math.abs(e.matchSec-matchSec)<90 && (e.dorsal===p.dorsal || p.min===1); })[0];
+      if(existe){ existe.matchSec = matchSec; existe.videoSec = 1272+matchSec; existe.dorsal = p.dorsal; existe.nota = p.nota; return; }
       estado.eventos.push({ id: estado.siguienteId++, tipo:p.tipo, dorsal:p.dorsal,
         matchSec:matchSec, videoSec:1272+matchSec, origen:"", destino:"",
         pendiente:true, propuesta:true, nota:p.nota });
