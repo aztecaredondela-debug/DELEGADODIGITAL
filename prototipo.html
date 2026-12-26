@@ -148,6 +148,9 @@
   <button id="btnMasOpciones">⚙ Más opciones</button>
   <button id="btnVerStats">📊 Estadísticas</button>
   <button id="btnVerPedir" class="avanzado">📩 Pedir partido</button>
+  <button id="btnGuardarAnalisis" style="background:#1e3a5f;border-color:#4da3ff">💾 Guardar este análisis</button>
+  <select id="selAnalisis" style="max-width:220px"></select>
+  <button id="btnAbrirAnalisis">📂 Abrir</button>
   <button id="btnInformeIA" style="background:#14532d;border-color:#2fbf71">📥 Descargar análisis para IA</button>
   <button id="btnExportar" class="avanzado">Exportar JSON</button>
   <button id="btnImportar" class="avanzado">Importar JSON</button>
@@ -2202,6 +2205,12 @@ function conectar(){
     a.click(); URL.revokeObjectURL(a.href);
     toast("📥 Análisis para IA descargado: súbelo a la IA o pásamelo a mí");
   };
+  
+  function listaAnalisis(){ try{return JSON.parse(localStorage.getItem("delegado-analisis")||"{}");}catch(e){return {};} }
+  function refrescarAnalisis(){ var sel=$("selAnalisis"); if(!sel) return; var l=listaAnalisis(); sel.innerHTML=""; Object.keys(l).sort().forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=k; sel.appendChild(o); }); if(!sel.options.length){ var o=document.createElement("option"); o.textContent="(sin análisis guardados)"; sel.appendChild(o);} }
+  $("btnGuardarAnalisis").onclick=function(){ var nombre=prompt("Nombre del análisis:", (PARTIDO.local||"Sar")+" vs "+(PARTIDO.visitante||"rival")+" "+(PARTIDO.fecha||"")); if(!nombre) return; var l=listaAnalisis(); l[nombre]={guardado:new Date().toISOString(),estado:estado}; localStorage.setItem("delegado-analisis",JSON.stringify(l)); refrescarAnalisis(); $("selAnalisis").value=nombre; aviso("Análisis guardado: "+nombre); };
+  $("btnAbrirAnalisis").onclick=function(){ var k=$("selAnalisis").value; var l=listaAnalisis(); if(!l[k]){ aviso("No hay análisis guardado con ese nombre."); return; } estado=l[k].estado; guardar(); renderTodo(); aviso("Análisis abierto: "+k); };
+  refrescarAnalisis();
   $("btnExportar").onclick = function(){
     var blob = new Blob([JSON.stringify({ partido:PARTIDO, estado:estado }, null, 2)],
       { type:"application/json" });
