@@ -114,6 +114,7 @@
   <span class="meta" id="metaPartido"></span>
   <span class="sp"></span>
   <span class="meta" id="guardado"></span>
+  <button id="btnInformeIA" style="background:#14532d;border-color:#2fbf71">📥 Descargar análisis para IA</button>
   <button id="btnExportar">Exportar JSON</button>
   <button id="btnImportar">Importar JSON</button>
   <input type="file" id="fileImportar" accept=".json,application/json" style="display:none">
@@ -1615,6 +1616,89 @@ function conectar(){
     guardar(); cerrarEditor(); renderTodo(); toast("Evento borrado");
   };
   $("btnEditCancelar").onclick = cerrarEditor;
+  function generarInformeIA(){
+    var jugadores = PARTIDO.alineacionLocal || [];
+    var evs = estado.eventos.slice().sort(function(a,b){return a.matchSec-b.matchSec || a.id-b.id;});
+    var st = calcularStats(jugadores, estado.inicial, estado.portero, evs, 3600);
+    function nombreDe(d){ var j=jugadores.filter(function(x){return x.dorsal===d;})[0]; return j?j.nombre:""; }
+    function linea(e){
+      var t = e.tipo==="propia" ? (e.accionNombre||"Acción propia")+" ("+(e.fase||"")+")" : (TIPOS[e.tipo]||e.tipo);
+      var quien = e.dorsal ? ("#"+e.dorsal+" "+nombreDe(e.dorsal)) : (e.tipo==="cambio" ? ("entra #"+e.entra+" "+nombreDe(e.entra)+", sale #"+e.sale+" "+nombreDe(e.sale)) : "rival/equipo");
+      var extra = [];
+      if(e.origen) extra.push("desde "+e.origen);
+      if(e.destino) extra.push("a zona "+e.destino+" de la portería");
+      if(e.subtipo) extra.push(e.subtipo);
+      if(esPendiente(e)) extra.push("PENDIENTE de completar zona");
+      var vid = e.videoSec!=null ? " · vídeo "+fmtReloj(e.videoSec)+" https://www.youtube.com/watch?v="+PARTIDO.youtubeId+"&t="+Math.round(e.videoSec)+"s" : "";
+      return "- "+fmtReloj(e.matchSec)+" ("+(e.matchSec<1800?"1ª":"2ª")+" parte) · "+t+" · "+quien+(extra.length?" · "+extra.join(", "):"")+vid;
+    }
+    function conteoZonas(tipos){
+      var o={}, d={};
+      evs.forEach(function(e){ if(tipos.indexOf(e.tipo)>=0){
+        if(e.origen) o[e.origen]=(o[e.origen]||0)+1;
+        if(e.destino) d[e.destino]=(d[e.destino]||0)+1; }});
+      function fmt(m){ var k=Object.keys(m); return k.length?k.map(function(x){return x+": "+m[x];}).join(" · "):"sin datos"; }
+      return {origen:fmt(o), destino:fmt(d)};
+    }
+    var zPropias = conteoZonas(["gol","tiro"]), zRival = conteoZonas(["parada","gol_rival"]);
+    var parciales = [];
+    for(var p=0;p<12;p++){ var gl=0, gr=0;
+      evs.forEach(function(e){ if(e.matchSec>=p*300 && e.matchSec<(p+1)*300){
+        if(e.tipo==="gol") gl++; if(e.tipo==="gol_rival") gr++; }});
+      parciales.push((p*5)+"-"+((p+1)*5)+"': "+gl+"-"+gr); }
+    var L = [];
+    L.push("# ANÁLISIS DE PARTIDO DE BALONMANO — datos para IA");
+    L.push("");
+    L.push("Eres un analista de balonmano. Con los datos de abajo haz el análisis más completo posible del partido y de cada jugador: rendimiento individual (minutos, eficacia, pérdidas, +/−), ataque (zonas de lanzamiento y de portería), defensa y portero (efectividad por zona de origen y destino rival), parciales y momentos clave, qué funcionó y qué no, y 3-5 conclusiones accionables para entrenar. Señala también qué datos faltan o están pendientes y cómo afectan a las conclusiones. No inventes datos que no estén aquí.");
+    L.push("");
+    L.push("## Partido");
+    L.push("- "+PARTIDO.local+" vs "+PARTIDO.rival+" · "+PARTIDO.competicion+" · "+PARTIDO.jornada);
+    L.push("- Fecha: "+PARTIDO.fecha+" "+(PARTIDO.hora||"")+" · "+(PARTIDO.pabellon||""));
+    L.push("- Resultado oficial: "+PARTIDO.resultado+" (descanso "+PARTIDO.descanso+")");
+    L.push("- Vídeo: https://www.youtube.com/watch?v="+PARTIDO.youtubeId+" ("+(PARTIDO.youtubeTitulo||"")+", "+(PARTIDO.youtubeCanal||"")+")");
+    L.push("- Marcador según codificación manual: "+st.golesLocal+"-"+st.golesRival+" · Eventos codificados: "+evs.length);
+    L.push("- Septeto inicial (dorsales): "+(estado.inicial.join(", ")||"sin marcar")+" · Portero: "+(estado.portero?("#"+estado.portero+" "+nombreDe(estado.portero)):"sin marcar"));
+    (PARTIDO.notasDatos||[]).forEach(function(n){ L.push("- Nota de datos: "+n); });
+    L.push("");
+    L.push("## Estadísticas por jugador (codificación manual)");
+    L.push("| # | Jugador | Min | Goles/Tiros | % | Pérd | Rec | Bloc | Asis | Excl | +/− | Paradas | Goles acta |");
+    L.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+    jugadores.forEach(function(j){ var s=st.porJugador[j.dorsal]; if(!s) return;
+      L.push("| "+j.dorsal+" | "+j.nombre+" | "+fmtReloj(s.minutosSeg)+" | "+s.goles+"/"+s.tiros+" | "+(s.tiros?Math.round(100*s.goles/s.tiros)+"%":"-")+" | "+s.perdidas+" | "+s.recuperaciones+" | "+s.blocajes+" | "+s.asistencias+" | "+s.exclusiones+" | "+(s.masMenos>0?"+":"")+s.masMenos+" | "+s.paradas+" | "+(j.golesActa!=null?j.golesActa:"-")+" |"); });
+    L.push("");
+    L.push("## Portero y lanzamientos");
+    L.push("- Paradas: "+st.paradas+" de "+st.tirosAPorteria+" tiros a portería ("+(st.pctParadas!=null?st.pctParadas+"%":"sin datos")+")");
+    L.push("- Nuestros lanzamientos por zona de origen: "+zPropias.origen);
+    L.push("- Nuestros lanzamientos por zona de portería: "+zPropias.destino);
+    L.push("- Lanzamientos rivales por zona de origen (peligro): "+zRival.origen);
+    L.push("- Lanzamientos rivales por zona de portería: "+zRival.destino);
+    L.push("");
+    L.push("## Parciales cada 5 minutos (codificado)");
+    L.push(parciales.join(" · "));
+    L.push("");
+    L.push("## Cronología codificada completa");
+    if(evs.length) evs.forEach(function(e){ L.push(linea(e)); }); else L.push("(sin eventos codificados todavía)");
+    L.push("");
+    L.push("## Minuto a minuto oficial (federación)");
+    (PARTIDO.eventosOficiales||[]).forEach(function(e){ L.push("- "+JSON.stringify(e)); });
+    L.push("");
+    L.push("## Alineación rival (acta)");
+    (PARTIDO.alineacionRival||[]).forEach(function(j){ L.push("- #"+j.dorsal+" "+j.nombre+(j.golesActa!=null?" · "+j.golesActa+" goles":"")); });
+    L.push("");
+    L.push("## Datos brutos (JSON)");
+    L.push("```json");
+    L.push(JSON.stringify({partido:PARTIDO, estado:estado}, null, 2));
+    L.push("```");
+    return L.join("\n");
+  }
+  $("btnInformeIA").onclick = function(){
+    var blob = new Blob([generarInformeIA()], { type:"text/markdown;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "analisis-IA-"+PARTIDO.local.replace(/\s+/g,"-")+"-vs-"+PARTIDO.rival.replace(/\s+/g,"-")+".md";
+    a.click(); URL.revokeObjectURL(a.href);
+    toast("📥 Análisis para IA descargado: súbelo a la IA o pásamelo a mí");
+  };
   $("btnExportar").onclick = function(){
     var blob = new Blob([JSON.stringify({ partido:PARTIDO, estado:estado }, null, 2)],
       { type:"application/json" });
