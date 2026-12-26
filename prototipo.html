@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delegado Digital · Prototipo análisis con vídeo</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161c26; --panel2:#1c2433; --borde:#2b3648;
+    --txt:#e8edf5; --mut:#9fb0c7; --acc:#2fbf71; --acc2:#2d7dd2;
+    --warn:#f5b041; --bad:#e5534b; --sel:#274b73;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);
+    font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;font-size:15px}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:14px;padding:7px 12px;
+    background:var(--panel);border-bottom:1px solid var(--borde);flex:0 0 auto}
+  header h1{font-size:17px;margin:0;white-space:nowrap}
+  header .meta{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .sp{flex:1}
+  .badge{background:var(--warn);color:#111;border-radius:4px;padding:1px 7px;font-weight:700;font-size:12px}
+  button{background:var(--panel2);color:var(--txt);border:1px solid var(--borde);
+    border-radius:7px;padding:7px 11px;font-size:14px;cursor:pointer}
+  button:hover{border-color:var(--acc2)}
+  button.activo{background:var(--sel);border-color:var(--acc2)}
+  button.grande{padding:11px 8px;font-size:15px;font-weight:600}
+  button kbd{background:#0a0e14;border:1px solid var(--borde);border-bottom-width:2px;
+    border-radius:4px;padding:0 5px;font-family:inherit;font-size:12px;color:var(--warn)}
+  input,select{background:#0a0e14;color:var(--txt);border:1px solid var(--borde);
+    border-radius:6px;padding:6px 8px;font-size:14px}
+  main{flex:1;display:grid;grid-template-columns:minmax(430px,38%) minmax(360px,30%) 1fr;
+    gap:8px;padding:8px;min-height:0}
+  section{background:var(--panel);border:1px solid var(--borde);border-radius:10px;
+    padding:9px;display:flex;flex-direction:column;min-height:0;min-width:0}
+  h2{font-size:14px;margin:2px 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+  .scroll{overflow-y:auto;min-height:0;flex:1}
+  /* Vídeo */
+  #videoWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;flex:0 0 auto}
+  #ytPlayer{position:absolute;inset:0;width:100%;height:100%}
+  #videoMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    text-align:center;color:var(--mut);padding:20px;font-size:15px}
+  .fila{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .reloj{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+  .reloj small{font-size:13px;color:var(--mut);font-weight:600}
+  .marcador{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .marcador small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+  /* Plantilla */
+  #plantilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+  .jug{background:var(--panel2);border:2px solid var(--borde);border-radius:8px;
+    padding:6px 7px;cursor:pointer;min-height:58px}
+  .jug .dor{font-size:20px;font-weight:800}
+  .jug .nom{font-size:11.5px;color:var(--mut);line-height:1.15;max-height:27px;overflow:hidden}
+  .jug .est{font-size:11px;font-weight:700}
+  .jug.pista{border-color:var(--acc)} .jug.pista .est{color:var(--acc)}
+  .jug.banquillo{opacity:.62} .jug.banquillo .est{color:var(--mut)}
+  .jug.excluido{border-color:var(--bad)} .jug.excluido .est{color:var(--bad)}
+  .jug.sel{background:var(--sel);outline:2px solid var(--acc2)}
+  .jug .ini{color:var(--warn);font-weight:800}
+  /* Codificación */
+  .acciones{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+  .acciones .ancho{grid-column:span 2}
+  .acciones .grupo{grid-column:span 2;font-size:12px;font-weight:800;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--mut);margin-top:5px}
+  .acciones button.grande{text-align:left;line-height:1.25;padding:12px 12px;font-size:16px}
+  .acciones button .tecla{display:block;font-size:11.5px;font-weight:600;color:var(--mut);margin-top:2px}
+  .pasos{display:flex;gap:6px;margin:8px 0}
+  .pasos span{flex:1;background:var(--panel2);border:1px solid var(--borde);border-radius:8px;
+    padding:7px 9px;font-size:13px;font-weight:700;text-align:center}
+  .pasos b{color:var(--warn)}
+  .propia{display:flex;gap:4px}
+  .propia button.grande{flex:1}
+  .propia .borrar{flex:0 0 34px;color:var(--mut)}
+  #crearAccion{border:1px dashed var(--acc2);border-radius:9px;padding:9px;margin-top:9px;background:var(--panel2)}
+  #crearAccion .fila{margin-top:6px}
+  #crearAccion input[type=text]{flex:1;min-width:130px}
+  #banner{display:none;background:#3a2c10;border:1px solid var(--warn);color:#ffd98a;
+    border-radius:8px;padding:8px 10px;font-weight:700;margin:8px 0}
+  #banner.on{display:block}
+  #tiroPanel{display:none;border:1px solid var(--acc2);border-radius:9px;padding:8px;margin-top:8px;background:var(--panel2)}
+  #tiroPanel.on{display:block}
+  .zonas{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0}
+  .zonas button{padding:8px 3px;font-size:13px}
+  .zonas button.elegido,#porteria button.elegido{background:var(--acc);color:#08130c;font-weight:800}
+  #porteria{display:grid;grid-template-columns:repeat(3,86px);gap:4px;justify-content:center;margin:6px 0}
+  #porteria button{height:44px;background:#24344d;border:2px solid #d7e3f4;border-radius:3px;font-size:12px}
+  .ayuda{font-size:12.5px;color:var(--mut);line-height:1.55}
+  .ayuda kbd{background:#0a0e14;border:1px solid var(--borde);border-radius:4px;padding:0 4px;color:var(--warn)}
+  /* Cronología y stats */
+  .ev{display:flex;gap:7px;align-items:center;padding:6px 7px;border-bottom:1px solid var(--borde);cursor:pointer}
+  .ev:hover{background:var(--panel2)}
+  .ev .min{font-weight:800;font-variant-numeric:tabular-nums;min-width:44px}
+  .ev .desc{flex:1;font-size:13.5px}
+  .ev .pend{color:var(--warn);font-weight:800}
+  .ev button{padding:2px 7px;font-size:12px}
+  .oficial{cursor:pointer}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{padding:4px 5px;border-bottom:1px solid var(--borde);text-align:center}
+  th{color:var(--mut);font-size:11.5px}
+  td.nom{text-align:left;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:50;
+    background:#10241a;border:2px solid var(--acc);color:#d9ffe9;border-radius:12px;
+    padding:14px 26px;font-size:24px;font-weight:800;display:none;max-width:90vw;text-align:center}
+  #toast.on{display:block}
+  #editPanel{display:none;border:1px solid var(--warn);border-radius:9px;padding:8px;margin-top:8px;background:var(--panel2)}
+  #editPanel.on{display:block}
+  @media (max-width:1200px){ main{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Delegado Digital · análisis con vídeo</h1>
+  <span id="badgeEjemplo" class="badge" style="display:none">DATOS DE EJEMPLO</span>
+  <span class="meta" id="metaPartido"></span>
+  <span class="sp"></span>
+  <span class="meta" id="guardado"></span>
+  <button id="btnExportar">Exportar JSON</button>
+  <button id="btnImportar">Importar JSON</button>
+  <input type="file" id="fileImportar" accept=".json,application/json" style="display:none">
+  <button id="btnReiniciar">Reiniciar</button>
+</header>
+
+<main>
+  <!-- IZQUIERDA: VÍDEO + SINCRONIZACIÓN + OFICIALES -->
+  <section>
+    <h2>Vídeo y sincronización</h2>
+    <div id="videoWrap">
+      <div id="ytPlayer"></div>
+      <div id="videoMsg">Sin vídeo cargado.<br>Pega abajo la URL o el ID de YouTube,<br>o codifica en modo sin vídeo (reloj manual).</div>
+    </div>
+    <div class="fila" style="margin-top:7px">
+      <input id="inputYoutube" placeholder="URL o ID de YouTube" style="flex:1;min-width:150px">
+      <button id="btnCargarVideo">Cargar vídeo</button>
+      <button id="btnPlay">▶ / ⏸ <kbd>Espacio</kbd></button>
+      <button id="btnMenos10">−10 s <kbd>←</kbd></button>
+      <button id="btnMas10">+10 s <kbd>→</kbd></button>
+    </div>
+    <div class="fila" style="margin-top:9px;justify-content:space-between">
+      <div class="reloj"><span id="relojPartido">00:00</span> <small id="parteTxt">sin sincronizar</small></div>
+      <div class="marcador" style="text-align:center"><span id="marcadorCod">0–0</span><small>codificado</small></div>
+      <div class="marcador" style="text-align:center"><span id="marcadorOfi">–</span><small>oficial</small></div>
+    </div>
+    <div class="fila" style="margin-top:7px">
+      <button id="btnAncla1" class="grande">⚓ Aquí empieza la 1ª parte</button>
+      <button id="btnAncla2" class="grande">⚓ Aquí empieza la 2ª parte</button>
+    </div>
+    <div class="fila" style="margin-top:6px">
+      <span class="ayuda">Ajuste reloj:</span>
+      <button id="btnRelojMenos">−10 s</button>
+      <button id="btnRelojMas">+10 s</button>
+      <button id="btnPausaReloj">⏸ Pausar reloj de partido (tiempo muerto)</button>
+      <span class="ayuda" id="estadoSync"></span>
+    </div>
+    <h2 style="margin-top:12px">Minuto a minuto oficial (federación)</h2>
+    <div id="notasDatos" class="ayuda" style="color:#ffd98a;margin-bottom:6px"></div>
+    <div class="scroll" id="oficiales"></div>
+  </section>
+
+  <!-- CENTRO: PLANTILLA + CODIFICACIÓN -->
+  <section>
+    <div class="fila" style="justify-content:space-between">
+      <h2 style="margin:0">Plantilla local</h2>
+      <div class="fila">
+        <button data-modo="seleccionar" class="modoBtn activo">Seleccionar</button>
+        <button data-modo="septeto" class="modoBtn">Septeto inicial</button>
+        <button data-modo="portero" class="modoBtn">Portero</button>
+      </div>
+    </div>
+    <div class="ayuda" id="ayudaPlantilla" style="margin:5px 0">
+      Marca primero el <b>septeto inicial</b> (7 clics) y el <b>portero</b>. Después selecciona jugador tecleando su dorsal o con clic.
+    </div>
+    <div id="plantilla"></div>
+
+    <div id="banner"></div>
+
+    <h2 style="margin-top:11px">Codificar <span id="selTxt" style="color:var(--warn);text-transform:none"></span></h2>
+    <div class="pasos">
+      <span><b>1</b> Elige jugador<br><small>dorsal o clic</small></span>
+      <span><b>2</b> Pulsa la acción<br><small>con su nombre</small></span>
+      <span><b>3</b> Marca dónde<br><small>solo en lanzamientos</small></span>
+    </div>
+    <div class="acciones" id="acciones">
+      <div class="grupo">⚔ Ataque</div>
+      <button class="grande" data-accion="gol" data-origen="6 m">Gol 6m<span class="tecla">atajo: dorsal + tecla G</span></button>
+      <button class="grande" data-accion="gol" data-origen="9 m">Gol 9m<span class="tecla">atajo: dorsal + tecla G</span></button>
+      <button class="grande" data-accion="gol" data-origen="7 m">Gol 7m<span class="tecla">atajo: dorsal + tecla G</span></button>
+      <button class="grande" data-accion="gol" data-origen="Contraataque">Gol Contraataque<span class="tecla">atajo: dorsal + tecla G</span></button>
+      <button class="grande" data-accion="asistencia">Asistencia<span class="tecla">atajo: dorsal + tecla A</span></button>
+      <button class="grande" data-accion="tiro">Fallo / Parada<span class="tecla">tiro sin gol · atajo: dorsal + tecla T</span></button>
+      <div id="propiasAtaque" style="display:contents"></div>
+      <div class="grupo">🛡 Defensa / Otros</div>
+      <button class="grande" data-accion="parada">Parada Portero<span class="tecla">atajo: tecla S</span></button>
+      <button class="grande" data-accion="recuperacion">Recuperación<span class="tecla">atajo: dorsal + tecla R</span></button>
+      <button class="grande" data-accion="falta_tecnica">Falta Técnica<span class="tecla">atajo: dorsal + tecla F</span></button>
+      <button class="grande" data-accion="exclusion">Exclusión 2m<span class="tecla">atajo: dorsal + tecla E</span></button>
+      <div id="propiasDefensa" style="display:contents"></div>
+      <div class="grupo">Rival (solo sus lanzamientos y exclusión)</div>
+      <button class="grande" data-accion="gol_rival">⚽ GOL RIVAL<span class="tecla">atajo: tecla X</span></button>
+      <button class="grande" data-accion="exclusion_rival">🟨 EXCL. RIVAL<span class="tecla">exclusión 2m del rival</span></button>
+      <div class="grupo">Otros registros</div>
+      <button class="grande" data-accion="perdida">Pérdida de balón<span class="tecla">atajo: dorsal + tecla P</span></button>
+      <button class="grande" data-accion="blocaje">Blocaje<span class="tecla">atajo: dorsal + tecla B</span></button>
+      <button class="grande" data-accion="cambio">↔ Cambio de jugador<span class="tecla">atajo: tecla C, entra y sale</span></button>
+      <button class="grande" id="btnDeshacer">↩ Deshacer lo último<span class="tecla">atajo: tecla Z</span></button>
+      <button class="grande ancho" id="btnVoz">🎙 HABLAR (mantener V)<span class="tecla">di: «gol del 69»</span></button>
+    </div>
+    <div id="crearAccion">
+      <b>➕ Crear mi acción</b>
+      <div class="fila">
+        <input type="text" id="nuevaAccionNombre" placeholder="Nombre, ej.: 7 metros provocado" maxlength="40">
+        <select id="nuevaAccionFase">
+          <option value="ataque">⚔ Ataque</option>
+          <option value="defensa">🛡 Defensa</option>
+        </select>
+      </div>
+      <div class="fila">
+        <label class="ayuda">Tecla atajo (opcional)
+          <input type="text" id="nuevaAccionTecla" maxlength="1" style="width:44px;text-transform:uppercase" placeholder="—">
+        </label>
+        <label class="ayuda"><input type="checkbox" id="nuevaAccionZona"> Pedir zona del campo al registrarla</label>
+        <button id="btnCrearAccion" class="activo">Crear acción</button>
+      </div>
+      <div class="ayuda">Queda guardada en este navegador y sale como botón grande en su fase. La ✕ de cada acción propia la borra (los eventos ya registrados se quedan).</div>
+    </div>
+    <div class="ayuda" id="vozEstado" style="margin-top:5px"></div>
+
+    <div id="tiroPanel">
+      <b id="tiroTitulo">Lanzamiento</b>
+      <div class="ayuda">1) ¿DESDE DÓNDE lanzó? Toca la zona del campo:</div>
+      <div class="zonas" id="zonasOrigen"></div>
+      <div class="ayuda" id="destinoTitulo">2) ¿A QUÉ ZONA DE LA PORTERÍA fue? Toca el cuadrante:</div>
+      <div id="porteria"></div>
+      <div id="subtiposWrap">
+        <div class="ayuda">Detalle (opcional):</div>
+        <div class="zonas" id="subtipos"></div>
+      </div>
+      <div class="fila">
+        <button id="btnTiroListo" class="activo">Listo</button>
+        <button id="btnTiroPendiente">Dejar pendiente <kbd>Esc</kbd></button>
+        <span class="ayuda">No bloquea: puedes seguir codificando y completarlo luego desde la cronología.</span>
+      </div>
+    </div>
+
+    <div id="editPanel">
+      <b>Editar evento</b>
+      <div class="fila" style="margin-top:6px">
+        <label class="ayuda">Dorsal <input id="editDorsal" type="number" style="width:70px"></label>
+        <label class="ayuda">Tipo
+          <select id="editTipo"></select>
+        </label>
+        <label class="ayuda">Minuto <input id="editMinuto" type="number" step="0.1" style="width:80px"></label>
+        <button id="btnEditGuardar" class="activo">Guardar</button>
+        <button id="btnEditBorrar">Borrar evento</button>
+        <button id="btnEditCancelar">Cancelar</button>
+      </div>
+    </div>
+
+    <div class="ayuda" style="margin-top:10px">
+      <b>Ejemplo:</b> gol del 69 → teclea <kbd>69</kbd> y pulsa <b>Gol 6m</b>, <b>Gol 9m</b>… (o tecla <kbd>G</kbd>),
+      luego marca desde dónde lanzó y a qué zona de la portería entró.
+      Parada → pulsa <b>Parada Portero</b> y marca desde dónde tiró el rival y a dónde iba el balón.
+      <kbd>Espacio</kbd> play/pausa · <kbd>←</kbd><kbd>→</kbd> ∓10 s · <kbd>Esc</kbd> dejar pendiente.
+      Todo se guarda automáticamente en este navegador al instante.
+    </div>
+  </section>
+
+  <!-- DERECHA: ESTADÍSTICAS + CRONOLOGÍA -->
+  <section>
+    <h2>Estadísticas por jugador</h2>
+    <div id="statsWrap" style="flex:0 1 auto;overflow-y:auto;max-height:46%"></div>
+    <div class="ayuda" id="porteroStats" style="margin:6px 0"></div>
+    <div class="ayuda" id="propiasStats" style="margin:6px 0"></div>
+    <h2>Cronología codificada <span id="pendientesTxt" style="color:var(--warn)"></span></h2>
+    <div class="scroll" id="cronologia"></div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// DATOS REALES DEL PARTIDO (federación + YouTube SAR Balonman TV)
+// Para otro partido, sustituye este objeto sin tocar index.html.
+// youtubeId: solo el ID del vídeo (lo que va tras watch?v=).
+// ============================================================
+var PARTIDO = {
+  "ejemplo": false,
+  "competicion": "1ª Autonómica · Liga Regular · Grupo Unico",
+  "jornada": "Jornada 10",
+  "fecha": "13/12/2026",
+  "hora": "17:30",
+  "pabellon": "Pabellón Municipal de Redondela «A Bombonera»",
+  "local": "SAR OPMOBILITY",
+  "rival": "PARRILADA LA RONDA ARTEIXO",
+  "resultado": "34–20",
+  "descanso": "19–9",
+  "youtubeId": "Ygn0kPbQNAM",
+  "youtubeTitulo": "SAR OPmobility 🆚 BM.ARTEIXO",
+  "youtubeCanal": "SAR Balonman TV",
+  "youtubeDuracion": "1:42:54",
+  "notasDatos": [
+    "⚠ Anomalía del minuto a minuto oficial: suma 53 goles-evento frente a 54 del marcador. Falta un gol de Arteixo entre el 17–8 (29′) y el descanso 19–9, sin evento propio. No se ha inventado: localízalo en el vídeo al codificar.",
+    "Dorsales del acta (difieren de la plantilla en Sergio 90, Eloy 97 y Roi 8). El portero no viene marcado: elígelo tú en la app."
+  ],
+  "alineacionLocal": [
+    {
+      "dorsal": 1,
+      "nombre": "Pablo Sanchez Nogueira",
+      "golesActa": 0
+    },
+    {
+      "dorsal": 14,
+      "nombre": "Lucas Vidal Lopez",
+      "golesActa": 4
+    },
+    {
+      "dorsal": 15,
+      "nombre": "Adolfo Fernandez Mariño",
+      "golesActa": 4
+    },
+    {
+      "dorsal": 21,
+      "nombre": "Javier Rivas Aldao",
+      "golesActa": 2
+    },
+    {
+      "dorsal": 33,
+      "nombre": "Jose Alberto Carballido Lopez",
+      "golesActa": 1
+    },
+    {
+      "dorsal": 34,
+      "nombre": "Roman Lago Rodriguez",
+      "golesActa": 1
+    },
+    {
+      "dorsal": 41,
+      "nombre": "Lois Lago Docampo",
+      "golesActa": 5
+    },
+    {
+      "dorsal": 42,
+      "nombre": "Martin Fernandez Miguez",
+      "golesActa": 0
+    },
+    {
+      "dorsal": 45,
+      "nombre": "Hector Rodriguez Garcia",
+      "golesActa": 0
+    },
+    {
+      "dorsal": 62,
+      "nombre": "Alan Sergio Castro Torres",
+      "golesActa": 1
+    },
+    {
+      "dorsal": 65,
+      "nombre": "Manuel Rodriguez Muiños",
+      "golesActa": 2
+    },
+    {
+      "dorsal": 69,
+      "nombre": "Guillermo Lago Lago",
+      "golesActa": 6
+    },
+    {
+      "dorsal": 90,
+      "nombre": "Sergio San Millan Conde",
+      "golesActa": 4
+    },
+    {
+      "dorsal": 96,
+      "nombre": "Iago Vidal Ribeiro",
+      "golesActa": 4
+    },
+    {
+      "dorsal": 97,
+      "nombre": "Eloy Krook Castaño",
+      "golesActa": 0
+    }
+  ],
+  "alineacionRival": [
+    {
+      "dorsal": 2,
+      "nombre": "Teo Lopez Santos",
+      "golesActa": 2
+    },
+    {
+      "dorsal": 5,
+      "nombre": "Alex Tajes Alonso",
+      "golesActa": 0
+    },
+    {
+      "dorsal": 6,
+      "nombre": "Daniel Garcia Gonzalez",
+      "golesActa": 2
+    },
+    {
+      "dorsal": 8,
+      "nombre": "Roi Fernandez Nuñez",
+      "golesActa": 5
+    },
+    {
+      "dorsal": 12,
+      "nombre": "Hugo Diaz Villar",
+      "golesActa": 0
+    },
+    {
+      "dorsal": 18,
+      "nombre": "Jorge Outon Ramos",
+      "golesActa": 1
+    },
+    {
+      "dorsal": 19,
+      "nombre": "Diego Piñera Losada",
+      "golesActa": 0
+    },
+    {
+      "dorsal": 22,
+      "nombre": "Hugo Rodriguez Ponte",
+      "golesActa": 2
+    },
+    {
+      "dorsal": 28,
+      "nombre": "Ivan Sousa Gerpe",
+      "golesActa": 2
+    },
+    {
+      "dorsal": 31,
+      "nombre": "Xoel Insua Gomez",
+      "golesActa": 2
+    },
+    {
+      "dorsal": 33,
+      "nombre": "Manuel Gomez Pensado",
+      "golesActa": 0
+    },
+    {
+      "dorsal": 47,
+      "nombre": "Hugo Martinez Suarez",
+      "golesActa": 2
+    },
+    {
+      "dorsal": 76,
+      "nombre": "Diego del Rio Frade",
+      "golesActa": 0
+    },
+    {
+      "dorsal": 97,
+      "nombre": "Miguel Angel Barbeira Vilar",
+      "golesActa": 0
+    },
+    {
+      "dorsal": 98,
+      "nombre": "Lucas Sanchez Pazo",
+      "golesActa": 2
+    }
+  ],
+  "eventosOficiales": [
+    {
+      "minuto": 1,
+      "tipo": "gol",
+      "jugador": "Guillermo Lago Lago",
+      "equipo": "local",
+      "marcador": "1–0"
+    },
+    {
+      "minuto": 2,
+      "tipo": "gol",
+      "jugador": "Lois Lago Docampo",
+      "equipo": "local",
+      "marcador": "2–0"
+    },
+    {
+      "minuto": 3,
+      "tipo": "gol",
+      "jugador": "Lois Lago Docampo",
+      "equipo": "local",
+      "marcador": "3–0"
+    },
+    {
+      "minuto": 4,
+      "tipo": "gol",
+      "jugador": "Adolfo Fernandez Mariño",
+      "equipo": "local",
+      "marcador": "4–0"
+    },
+    {
+      "minuto": 4,
+      "tipo": "gol",
+      "jugador": "Sergio San Millan Conde",
+      "equipo": "local",
+      "marcador": "5–0"
+    },
+    {
+      "minuto": 7,
+      "tipo": "gol_rival",
+      "jugador": "Daniel Garcia Gonzalez",
+      "equipo": "rival",
+      "marcador": "5–1"
+    },
+    {
+      "minuto": 7,
+      "tipo": "gol",
+      "jugador": "Iago Vidal Ribeiro",
+      "equipo": "local",
+      "marcador": "6–1"
+    },
+    {
+      "minuto": 9,
+      "tipo": "gol_rival",
+      "jugador": "Daniel Garcia Gonzalez",
+      "equipo": "rival",
+      "marcador": "6–2"
+    },
+    {
+      "minuto": 11,
+      "tipo": "gol",
+      "jugador": "Lucas Vidal Lopez",
+      "equipo": "local",
+      "marcador": "7–2"
+    },
+    {
+      "minuto": 12,
+      "tipo": "gol",
+      "jugador": "Javier Rivas Aldao",
+      "equipo": "local",
+      "marcador": "8–2"
+    },
+    {
+      "minuto": 13,
+      "tipo": "exclusion_rival",
+      "jugador": "Lucas Sanchez Pazo",
+      "equipo": "rival",
+      "marcador": ""
+    },
+    {
+      "minuto": 13,
+      "tipo": "gol",
+      "jugador": "Guillermo Lago Lago",
+      "equipo": "local",
+      "marcador": "9–2"
+    },
+    {
+      "minuto": 15.217,
+      "tipo": "tiempo_muerto_rival",
+      "jugador": "",
+      "equipo": "rival",
+      "marcador": "",
+      "tiempoExacto": "15:13"
+    },
+    {
+      "minuto": 17,
+      "tipo": "exclusion",
+      "jugador": "Alan Sergio Castro Torres",
+      "equipo": "local",
+      "marcador": ""
+    },
+    {
+      "minuto": 17,
+      "tipo": "gol_rival_7m",
+      "jugador": "Ivan Sousa Gerpe",
+      "equipo": "rival",
+      "marcador": "9–3"
+    },
+    {
+      "minuto": 18,
+      "tipo": "gol_rival",
+      "jugador": "Hugo Martinez Suarez",
+      "equipo": "rival",
+      "marcador": "9–4"
+    },
+    {
+      "minuto": 19,
+      "tipo": "gol",
+      "jugador": "Guillermo Lago Lago",
+      "equipo": "local",
+      "marcador": "10–4"
+    },
+    {
+      "minuto": 21,
+      "tipo": "gol_rival",
+      "jugador": "Roi Fernandez Nuñez",
+      "equipo": "rival",
+      "marcador": "10–5"
+    },
+    {
+      "minuto": 22,
+      "tipo": "gol_rival",
+      "jugador": "Roi Fernandez Nuñez",
+      "equipo": "rival",
+      "marcador": "10–6"
+    },
+    {
+      "minuto": 23,
+      "tipo": "gol",
+      "jugador": "Sergio San Millan Conde",
+      "equipo": "local",
+      "marcador": "11–6"
+    },
+    {
+      "minuto": 23.217,
+      "tipo": "tiempo_muerto",
+      "jugador": "",
+      "equipo": "local",
+      "marcador": "",
+      "tiempoExacto": "23:13"
+    },
+    {
+      "minuto": 24,
+      "tipo": "gol",
+      "jugador": "Lucas Vidal Lopez",
+      "equipo": "local",
+      "marcador": "12–6"
+    },
+    {
+      "minuto": 25,
+      "tipo": "gol",
+      "jugador": "Lois Lago Docampo",
+      "equipo": "local",
+      "marcador": "13–6"
+    },
+    {
+      "minuto": 26,
+      "tipo": "exclusion_rival",
+      "jugador": "Jorge Outon Ramos",
+      "equipo": "rival",
+      "marcador": ""
+    },
+    {
+      "minuto": 26,
+      "tipo": "gol",
+      "jugador": "Lois Lago Docampo",
+      "equipo": "local",
+      "marcador": "14–6"
+    },
+    {
+      "minuto": 27,
+      "tipo": "gol",
+      "jugador": "Iago Vidal Ribeiro",
+      "equipo": "local",
+      "marcador": "15–6"
+    },
+    {
+      "minuto": 27,
+      "tipo": "gol_rival",
+      "jugador": "Roi Fernandez Nuñez",
+      "equipo": "rival",
+      "marcador": "15–7"
+    },
+    {
+      "minuto": 28,
+      "tipo": "gol",
+      "jugador": "Adolfo Fernandez Mariño",
+      "equipo": "local",
+      "marcador": "16–7"
+    },
+    {
+      "minuto": 29,
+      "tipo": "gol",
+      "jugador": "Lucas Vidal Lopez",
+      "equipo": "local",
+      "marcador": "17–7"
+    },
+    {
+      "minuto": 29,
+      "tipo": "gol_rival",
+      "jugador": "Hugo Rodriguez Ponte",
+      "equipo": "rival",
+      "marcador": "17–8"
+    },
+    {
+      "minuto": 30,
+      "tipo": "gol",
+      "jugador": "Manuel Rodriguez Muiños",
+      "equipo": "local",
+      "marcador": "18–9"
+    },
+    {
+      "minuto": 30,
+      "tipo": "gol",
+      "jugador": "Sergio San Millan Conde",
+      "equipo": "local",
+      "marcador": "19–9"
+    },
+    {
+      "minuto": 32,
+      "tipo": "gol",
+      "jugador": "Sergio San Millan Conde",
+      "equipo": "local",
+      "marcador": "20–9"
+    },
+    {
+      "minuto": 33,
+      "tipo": "exclusion_rival",
+      "jugador": "Lucas Sanchez Pazo",
+      "equipo": "rival",
+      "marcador": ""
+    },
+    {
+      "minuto": 33,
+      "tipo": "gol",
+      "jugador": "Iago Vidal Ribeiro",
+      "equipo": "local",
+      "marcador": "21–9"
+    },
+    {
+      "minuto": 34,
+      "tipo": "gol_rival",
+      "jugador": "Roi Fernandez Nuñez",
+      "equipo": "rival",
+      "marcador": "21–10"
+    },
+    {
+      "minuto": 35,
+      "tipo": "gol",
+      "jugador": "Guillermo Lago Lago",
+      "equipo": "local",
+      "marcador": "22–10"
+    },
+    {
+      "minuto": 36,
+      "tipo": "gol",
+      "jugador": "Adolfo Fernandez Mariño",
+      "equipo": "local",
+      "marcador": "23–10"
+    },
+    {
+      "minuto": 37,
+      "tipo": "exclusion_rival",
+      "jugador": "Alex Tajes Alonso",
+      "equipo": "rival",
+      "marcador": ""
+    },
+    {
+      "minuto": 37,
+      "tipo": "gol",
+      "jugador": "Guillermo Lago Lago",
+      "equipo": "local",
+      "marcador": "24–10"
+    },
+    {
+      "minuto": 38,
+      "tipo": "gol_rival_7m",
+      "jugador": "Hugo Rodriguez Ponte",
+      "equipo": "rival",
+      "marcador": "24–11"
+    },
+    {
+      "minuto": 40,
+      "tipo": "gol_rival",
+      "jugador": "Xoel Insua Gomez",
+      "equipo": "rival",
+      "marcador": "24–12"
+    },
+    {
+      "minuto": 41,
+      "tipo": "exclusion",
+      "jugador": "Manuel Rodriguez Muiños",
+      "equipo": "local",
+      "marcador": ""
+    },
+    {
+      "minuto": 43,
+      "tipo": "gol",
+      "jugador": "Iago Vidal Ribeiro",
+      "equipo": "local",
+      "marcador": "25–12"
+    },
+    {
+      "minuto": 44,
+      "tipo": "gol",
+      "jugador": "Alan Sergio Castro Torres",
+      "equipo": "local",
+      "marcador": "26–12"
+    },
+    {
+      "minuto": 44.25,
+      "tipo": "tiempo_muerto_rival",
+      "jugador": "",
+      "equipo": "rival",
+      "marcador": "",
+      "tiempoExacto": "44:15"
+    },
+    {
+      "minuto": 47,
+      "tipo": "gol",
+      "jugador": "Adolfo Fernandez Mariño",
+      "equipo": "local",
+      "marcador": "27–12"
+    },
+    {
+      "minuto": 48,
+      "tipo": "gol",
+      "jugador": "Jose Alberto Carballido Lopez",
+      "equipo": "local",
+      "marcador": "28–12"
+    },
+    {
+      "minuto": 50,
+      "tipo": "lanzamiento_fallado_rival",
+      "jugador": "Hugo Martinez Suarez",
+      "equipo": "rival",
+      "marcador": ""
+    },
+    {
+      "minuto": 51,
+      "tipo": "gol_rival",
+      "jugador": "Lucas Sanchez Pazo",
+      "equipo": "rival",
+      "marcador": "28–13"
+    },
+    {
+      "minuto": 52,
+      "tipo": "gol_rival",
+      "jugador": "Roi Fernandez Nuñez",
+      "equipo": "rival",
+      "marcador": "28–14"
+    },
+    {
+      "minuto": 53,
+      "tipo": "gol",
+      "jugador": "Guillermo Lago Lago",
+      "equipo": "local",
+      "marcador": "29–14"
+    },
+    {
+      "minuto": 53,
+      "tipo": "gol",
+      "jugador": "Iago Vidal Ribeiro",
+      "equipo": "local",
+      "marcador": "30–14"
+    },
+    {
+      "minuto": 53,
+      "tipo": "gol_rival",
+      "jugador": "Teo Lopez Santos",
+      "equipo": "rival",
+      "marcador": "30–15"
+    },
+    {
+      "minuto": 54,
+      "tipo": "gol",
+      "jugador": "Lois Lago Docampo",
+      "equipo": "local",
+      "marcador": "31–15"
+    },
+    {
+      "minuto": 55,
+      "tipo": "gol",
+      "jugador": "Javier Rivas Aldao",
+      "equipo": "local",
+      "marcador": "32–15"
+    },
+    {
+      "minuto": 55,
+      "tipo": "gol_rival",
+      "jugador": "Xoel Insua Gomez",
+      "equipo": "rival",
+      "marcador": "32–16"
+    },
+    {
+      "minuto": 56,
+      "tipo": "gol",
+      "jugador": "Lucas Vidal Lopez",
+      "equipo": "local",
+      "marcador": "33–16"
+    },
+    {
+      "minuto": 57,
+      "tipo": "exclusion",
+      "jugador": "Adolfo Fernandez Mariño",
+      "equipo": "local",
+      "marcador": ""
+    },
+    {
+      "minuto": 58,
+      "tipo": "gol_rival",
+      "jugador": "Jorge Outon Ramos",
+      "equipo": "rival",
+      "marcador": "33–17"
+    },
+    {
+      "minuto": 59,
+      "tipo": "gol_rival",
+      "jugador": "Lucas Sanchez Pazo",
+      "equipo": "rival",
+      "marcador": "33–18"
+    },
+    {
+      "minuto": 59,
+      "tipo": "gol",
+      "jugador": "Roman Lago Rodriguez",
+      "equipo": "local",
+      "marcador": "34–18"
+    },
+    {
+      "minuto": 60,
+      "tipo": "gol_rival",
+      "jugador": "Hugo Martinez Suarez",
+      "equipo": "rival",
+      "marcador": "34–19"
+    },
+    {
+      "minuto": 60,
+      "tipo": "gol_rival_7m",
+      "jugador": "Ivan Sousa Gerpe",
+      "equipo": "rival",
+      "marcador": "34–20"
+    }
+  ]
+};
+
+</script>
+<script>
+"use strict";
+
+// === LOGICA PURA INICIO ===
+// Sin DOM: esta parte se prueba con Node (prueba-logica.js).
+var TIPOS = {
+  gol:"Gol", tiro:"Tiro sin gol", perdida:"Pérdida", exclusion:"Exclusión 2′",
+  recuperacion:"Recuperación", blocaje:"Blocaje", asistencia:"Asistencia",
+  parada:"Parada Portero", gol_rival:"Gol rival", cambio:"Cambio",
+  falta_tecnica:"Falta Técnica", exclusion_rival:"Exclusión rival 2m"
+};
+function fmtReloj(seg){
+  seg = Math.max(0, Math.round(seg||0));
+  var m = Math.floor(seg/60), s = seg%60;
+  return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+}
+// Estado en pista en un instante, aplicando septeto + cambios + exclusiones.
+function estadoEnPista(inicial, eventos, hastaSeg){
+  var pista = {}, excluidoHasta = {};
+  (inicial||[]).forEach(function(d){ pista[d]=true; });
+  var evs = (eventos||[]).filter(function(e){ return e.matchSec <= hastaSeg; })
+    .slice().sort(function(a,b){ return a.matchSec-b.matchSec || a.id-b.id; });
+  evs.forEach(function(e){
+    if(e.tipo==="cambio"){
+      if(e.sale) delete pista[e.sale];
+      if(e.entra) pista[e.entra]=true;
+      if(excluidoHasta[e.entra] && excluidoHasta[e.entra]<=e.matchSec) delete excluidoHasta[e.entra];
+    } else if(e.tipo==="exclusion" && e.dorsal){
+      delete pista[e.dorsal];
+      excluidoHasta[e.dorsal] = e.matchSec + 120;
+    }
+  });
+  Object.keys(excluidoHasta).forEach(function(d){
+    if(excluidoHasta[d] <= hastaSeg){ pista[d]=true; delete excluidoHasta[d]; }
+  });
+  return { pista:pista, excluidoHasta:excluidoHasta };
+}
+// Estadísticas completas recalculadas desde cero: editar/borrar un evento
+// (cambio, exclusión, gol) deja minutos y +/− correctos automáticamente.
+function calcularStats(jugadores, inicial, porteroDorsal, eventos, hastaSeg){
+  var stats = {};
+  (jugadores||[]).forEach(function(j){
+    stats[j.dorsal] = { dorsal:j.dorsal, nombre:j.nombre, minutosSeg:0, goles:0,
+      tiros:0, perdidas:0, recuperaciones:0, blocajes:0, asistencias:0,
+      exclusiones:0, masMenos:0, paradas:0 };
+  });
+  var evs = (eventos||[]).slice()
+    .sort(function(a,b){ return a.matchSec-b.matchSec || a.id-b.id; });
+  var fin = Math.min(3600, Math.max(hastaSeg||0, evs.length ? evs[evs.length-1].matchSec : 0));
+  // Minutos: tramos entre instantes críticos (eventos y fin de exclusión).
+  var cortes = {0:true}; cortes[fin]=true;
+  evs.forEach(function(e){
+    if(e.matchSec>=0 && e.matchSec<=fin) cortes[e.matchSec]=true;
+    if(e.tipo==="exclusion"){
+      var vuelta = e.matchSec+120;
+      if(vuelta>0 && vuelta<fin) cortes[vuelta]=true;
+    }
+  });
+  var tiempos = Object.keys(cortes).map(Number).sort(function(a,b){return a-b;});
+  for(var i=0;i<tiempos.length-1;i++){
+    var t0=tiempos[i], t1=tiempos[i+1];
+    if(t1<=t0) continue;
+    var est = estadoEnPista(inicial, evs, t0);
+    Object.keys(est.pista).forEach(function(d){
+      if(stats[d]) stats[d].minutosSeg += (t1-t0);
+    });
+  }
+  // Eventos individuales y +/− según quién estaba en pista en ese segundo.
+  var golesLocal=0, golesRival=0, paradas=0;
+  evs.forEach(function(e){
+    var s = e.dorsal ? stats[e.dorsal] : null;
+    if(e.tipo==="gol"){ golesLocal++; if(s){s.goles++; s.tiros++;} }
+    else if(e.tipo==="tiro"){ if(s) s.tiros++; }
+    else if(e.tipo==="perdida"){ if(s) s.perdidas++; }
+    else if(e.tipo==="recuperacion"){ if(s) s.recuperaciones++; }
+    else if(e.tipo==="blocaje"){ if(s) s.blocajes++; }
+    else if(e.tipo==="asistencia"){ if(s) s.asistencias++; }
+    else if(e.tipo==="exclusion"){ if(s) s.exclusiones++; }
+    else if(e.tipo==="parada"){ paradas++;
+      var dp = e.dorsal || porteroDorsal;
+      if(dp && stats[dp]) stats[dp].paradas++; }
+    else if(e.tipo==="gol_rival"){ golesRival++; }
+    if(e.tipo==="gol" || e.tipo==="gol_rival"){
+      var enPista = estadoEnPista(inicial, evs.filter(function(x){
+        return x.matchSec < e.matchSec || (x.matchSec===e.matchSec && x.id<e.id);
+      }), e.matchSec).pista;
+      var delta = e.tipo==="gol" ? 1 : -1;
+      Object.keys(enPista).forEach(function(d){ if(stats[d]) stats[d].masMenos += delta; });
+    }
+  });
+  var tirosPortero = paradas + golesRival;
+  return { porJugador:stats, golesLocal:golesLocal, golesRival:golesRival,
+    paradas:paradas, tirosAPorteria:tirosPortero,
+    pctParadas: tirosPortero ? Math.round(100*paradas/tirosPortero) : null,
+    finSeg:fin };
+}
+function esPendiente(e){
+  if(e.pendiente) return true;
+  if(e.tipo==="propia" && e.soloOrigen && !e.origen) return true;
+  if(["gol","tiro","parada","gol_rival"].indexOf(e.tipo)>=0 && (!e.origen || !e.destino)) return true;
+  return false;
+}
+// === LOGICA PURA FIN ===
+
+// ================= ESTADO =================
+var LS_KEY = "delegado-prototipo-v1";
+function firmaPartido(){ return [PARTIDO.local,PARTIDO.rival,PARTIDO.fecha,PARTIDO.youtubeId].join("|"); }
+var estado = {
+  firma: firmaPartido(), eventos: [], inicial: [], portero: null,
+  ancla1: null, ancla2: null, ajusteSeg: 0, youtubeId: PARTIDO.youtubeId || "",
+  relojPausado: false, relojCongeladoSeg: null, pausaDesdeVideoSec: null, pausaAcumuladaSeg: 0,
+  siguienteId: 1,
+  accionesPropias: []
+};
+var seleccionado = null, bufferDorsal = "", modoPlantilla = "seleccionar";
+var cambioPendiente = null; // {entra:null} esperando dorsales
+var eventoEnPanel = null, eventoEditando = null;
+
+function guardar(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(estado));
+    document.getElementById("guardado").textContent =
+      "Autoguardado ✓ " + new Date().toLocaleTimeString("es-ES");
+  }catch(err){
+    document.getElementById("guardado").textContent = "⚠ No se pudo autoguardar";
+  }
+}
+function cargar(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    var guardado = JSON.parse(raw);
+    // Si partido-data.js cambió de partido, no arrastrar eventos del anterior.
+    if(guardado && guardado.firma === firmaPartido()) estado = Object.assign(estado, guardado);
+  }catch(err){ /* estado limpio */ }
+}
+function toast(txt){
+  var t = document.getElementById("toast");
+  t.textContent = txt; t.className = "on";
+  clearTimeout(toast._h); toast._h = setTimeout(function(){ t.className=""; }, 2200);
+}
+
+// ================= VÍDEO (YouTube IFrame API + modo sin vídeo) =================
+var yt = null, ytListo = false, videoVirtualSec = 0, videoVirtualPlay = false, ultimoTick = Date.now();
+function extraerYoutubeId(txt){
+  if(!txt) return "";
+  txt = String(txt).trim();
+  var m = txt.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : txt;
+}
+function cargarVideo(id){
+  id = extraerYoutubeId(id);
+  if(!id){ toast("Pega una URL o ID de YouTube"); return; }
+  estado.youtubeId = id; guardar();
+  document.getElementById("videoMsg").style.display = "none";
+  if(yt && ytListo){ yt.loadVideoById(id); return; }
+  if(window.YT && YT.Player){ crearPlayer(id); return; }
+  window._ytIdPendiente = id;
+  if(!document.getElementById("ytApiScript")){
+    var s = document.createElement("script");
+    s.id = "ytApiScript"; s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
+  }
+}
+window.onYouTubeIframeAPIReady = function(){
+  if(window._ytIdPendiente) crearPlayer(window._ytIdPendiente);
+};
+function crearPlayer(id){
+  yt = new YT.Player("ytPlayer", {
+    videoId: id,
+    playerVars: { rel:0, modestbranding:1 },
+    events: {
+      onReady: function(){ ytListo = true; },
+      onError: function(){
+        document.getElementById("videoMsg").style.display = "flex";
+        document.getElementById("videoMsg").innerHTML =
+          "YouTube no dejó cargar ese vídeo (ID incorrecto o incrustación desactivada).<br>Puedes codificar en modo sin vídeo.";
+      }
+    }
+  });
+}
+function videoSec(){
+  if(yt && ytListo && yt.getCurrentTime) return yt.getCurrentTime() || 0;
+  return videoVirtualSec;
+}
+function videoPlayPausa(){
+  if(yt && ytListo){
+    var st = yt.getPlayerState();
+    if(st === 1) yt.pauseVideo(); else yt.playVideo();
+  } else {
+    videoVirtualPlay = !videoVirtualPlay;
+    toast(videoVirtualPlay ? "▶ Reloj sin vídeo en marcha" : "⏸ Reloj sin vídeo en pausa");
+  }
+}
+function videoSeek(seg){
+  seg = Math.max(0, seg);
+  if(yt && ytListo && yt.seekTo) yt.seekTo(seg, true);
+  else videoVirtualSec = seg;
+}
+
+// ================= SINCRONIZACIÓN RELOJ DE PARTIDO =================
+function matchSecActual(){
+  if(estado.relojPausado && estado.relojCongeladoSeg != null) return estado.relojCongeladoSeg;
+  var v = videoSec() - (estado.pausaAcumuladaSeg||0);
+  var seg = null;
+  if(estado.ancla2 != null && v >= estado.ancla2) seg = 1800 + (v - estado.ancla2);
+  else if(estado.ancla1 != null) seg = v - estado.ancla1;
+  else seg = v; // sin sincronizar: se usa el tiempo de vídeo como referencia
+  return Math.max(0, seg + (estado.ajusteSeg||0));
+}
+function videoSecParaMinuto(minuto){
+  var segPartido = minuto*60 - (estado.ajusteSeg||0) + (estado.pausaAcumuladaSeg||0);
+  if(minuto > 30 && estado.ancla2 != null) return estado.ancla2 + (segPartido-1800);
+  if(estado.ancla1 != null) return estado.ancla1 + segPartido;
+  return null;
+}
+function sincronizado(){ return estado.ancla1 != null || estado.ancla2 != null; }
+
+// ================= RENDER =================
+function $(id){ return document.getElementById(id); }
+function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function jugador(dorsal){
+  return PARTIDO.alineacionLocal.filter(function(j){return j.dorsal===dorsal;})[0] || null;
+}
+function renderMeta(){
+  $("metaPartido").textContent = [PARTIDO.competicion, PARTIDO.jornada,
+    PARTIDO.local+" – "+PARTIDO.rival, PARTIDO.fecha, PARTIDO.hora, PARTIDO.pabellon]
+    .filter(Boolean).join(" · ");
+  $("badgeEjemplo").style.display = PARTIDO.ejemplo ? "" : "none";
+  $("marcadorOfi").textContent = PARTIDO.resultado || "–";
+  $("notasDatos").innerHTML = (PARTIDO.notasDatos||[]).map(function(n){
+    return "<div>"+esc(n)+"</div>"; }).join("");
+  if(PARTIDO.descanso) $("metaPartido").textContent += " · descanso "+PARTIDO.descanso;
+  if(estado.youtubeId) $("inputYoutube").value = estado.youtubeId;
+}
+function renderPlantilla(){
+  var ahora = matchSecActual();
+  var est = estadoEnPista(estado.inicial, estado.eventos, ahora);
+  $("plantilla").innerHTML = PARTIDO.alineacionLocal.map(function(j){
+    var clase = "banquillo", txt = "Banquillo";
+    if(est.excluidoHasta[j.dorsal]){ clase="excluido";
+      txt = "Excluido " + fmtReloj(est.excluidoHasta[j.dorsal]-ahora); }
+    else if(est.pista[j.dorsal]){ clase="pista"; txt="En pista"; }
+    var ini = estado.inicial.indexOf(j.dorsal)>=0 ? ' <span class="ini">★</span>' : "";
+    var por = estado.portero===j.dorsal ? " 🧤" : "";
+    return '<div class="jug '+clase+(seleccionado===j.dorsal?" sel":"")+'" data-dorsal="'+j.dorsal+'">'
+      + '<span class="dor">'+j.dorsal+'</span>'+ini+por
+      + '<div class="nom">'+esc(j.nombre)+'</div>'
+      + '<div class="est">'+txt+'</div></div>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".jug"), function(el){
+    el.onclick = function(){ clicJugador(parseInt(el.dataset.dorsal,10)); };
+  });
+  $("selTxt").textContent = seleccionado
+    ? "· jugador: "+seleccionado+" "+(jugador(seleccionado)?jugador(seleccionado).nombre:"")
+    : (bufferDorsal ? "· dorsal: "+bufferDorsal+"…" : "· teclea un dorsal");
+}
+function descEvento(e){
+  var j = e.dorsal ? jugador(e.dorsal) : null;
+  var quien = e.tipo==="cambio"
+    ? "entra "+e.entra+" · sale "+e.sale
+    : (e.dorsal ? e.dorsal+" "+(j?j.nombre:"") : "");
+  var extra = [e.origen, e.destino, e.subtipo].filter(Boolean).join(" · ");
+  var nombre = e.tipo==="propia" ? ((e.fase==="defensa"?"🛡 ":"⚔ ")+(e.accionNombre||"Acción propia")) : TIPOS[e.tipo];
+  return nombre + (quien?" — "+quien:"") + (extra?" ("+extra+")":"");
+}
+function renderCronologia(){
+  var evs = estado.eventos.slice().sort(function(a,b){
+    return a.matchSec-b.matchSec || a.id-b.id; });
+  var pend = evs.filter(esPendiente).length;
+  $("pendientesTxt").textContent = pend ? "· "+pend+" pendiente(s) ⚠" : "";
+  $("cronologia").innerHTML = evs.length ? evs.map(function(e){
+    return '<div class="ev" data-id="'+e.id+'" title="Clic: saltar el vídeo aquí">'
+      + '<span class="min">'+fmtReloj(e.matchSec)+'</span>'
+      + '<span class="desc">'+esc(descEvento(e))
+      + (esPendiente(e)?' <span class="pend">⚠ pendiente</span>':"")+'</span>'
+      + (esPendiente(e)?'<button data-completar="'+e.id+'">Completar</button>':"")
+      + '<button data-editar="'+e.id+'">Editar</button></div>';
+  }).join("") : '<div class="ayuda" style="padding:8px">Aún no hay eventos. Marca el septeto, sincroniza el vídeo y codifica con dorsal + tecla.</div>';
+  Array.prototype.forEach.call(document.querySelectorAll("#cronologia .ev"), function(el){
+    el.onclick = function(ev){
+      var id = parseInt(el.dataset.id,10);
+      var e = estado.eventos.filter(function(x){return x.id===id;})[0];
+      if(ev.target.dataset.editar){ abrirEditor(e); return; }
+      if(ev.target.dataset.completar){ abrirPanelTiro(e); return; }
+      if(e) videoSeek(e.videoSec);
+    };
+  });
+}
+function renderStats(){
+  var st = calcularStats(PARTIDO.alineacionLocal, estado.inicial, estado.portero,
+    estado.eventos, matchSecActual());
+  $("marcadorCod").textContent = st.golesLocal+"–"+st.golesRival;
+  var filas = PARTIDO.alineacionLocal.map(function(j){
+    var s = st.porJugador[j.dorsal];
+    var pct = s.tiros ? Math.round(100*s.goles/s.tiros)+"%" : "–";
+    return "<tr><td><b>"+j.dorsal+"</b></td><td class='nom' title='"+esc(j.nombre)+"'>"+esc(j.nombre)+"</td>"
+      + "<td>"+fmtReloj(s.minutosSeg)+"</td><td>"+s.goles+"/"+s.tiros+"</td><td>"+pct+"</td>"
+      + "<td>"+s.perdidas+"</td><td>"+s.recuperaciones+"</td><td>"+s.asistencias+"</td>"
+      + "<td>"+s.exclusiones+"</td><td>"+(s.masMenos>0?"+":"")+s.masMenos+"</td></tr>";
+  }).join("");
+  $("statsWrap").innerHTML = "<table><tr><th>#</th><th>Jugador</th><th>Min</th><th>G/T</th><th>%</th>"
+    + "<th>Pérd</th><th>Rec</th><th>Asis</th><th>Excl</th><th>+/−</th></tr>"+filas+"</table>";
+  var por = estado.portero ? jugador(estado.portero) : null;
+  $("porteroStats").innerHTML = "🧤 Portero"+(por?" "+por.dorsal+" "+esc(por.nombre):" (sin marcar)")
+    + ": <b>"+st.paradas+" paradas</b> de "+st.tirosAPorteria+" tiros a portería"
+    + (st.pctParadas!=null ? " · <b>"+st.pctParadas+"%</b>" : "")
+    + " · Marcador codificado "+st.golesLocal+"–"+st.golesRival
+    + (PARTIDO.resultado ? " · oficial "+esc(PARTIDO.resultado) : "");
+}
+function renderPropiasStats(){
+  var propias = estado.eventos.filter(function(e){ return e.tipo==="propia"; });
+  if(!propias.length){ $("propiasStats").innerHTML=""; return; }
+  var porNombre = {};
+  propias.forEach(function(e){
+    var k = (e.fase==="defensa"?"🛡 ":"⚔ ")+(e.accionNombre||"Acción propia");
+    porNombre[k] = (porNombre[k]||0)+1;
+  });
+  $("propiasStats").innerHTML = "<b>Mis acciones:</b> " + Object.keys(porNombre).map(function(k){
+    return esc(k)+" ×"+porNombre[k]; }).join(" · ");
+}
+function renderOficiales(){
+  var nombres = {gol:"Gol", gol_7m:"Gol 7 m", gol_rival:"Gol rival",
+    gol_rival_7m:"Gol rival 7 m", exclusion:"Exclusión",
+    exclusion_rival:"Exclusión rival", tiempo_muerto:"Tiempo muerto",
+    tiempo_muerto_rival:"Tiempo muerto rival", amonestacion:"Amonestación",
+    lanzamiento_fallado:"Lanzamiento fallado",
+    lanzamiento_fallado_rival:"Lanzamiento fallado rival"};
+  $("oficiales").innerHTML = (PARTIDO.eventosOficiales||[]).map(function(e,i){
+    return '<div class="ev oficial" data-i="'+i+'" title="Clic: buscar este minuto en el vídeo">'
+      + '<span class="min">'+(e.tiempoExacto || (Math.round(e.minuto)+"′"))+"</span>"
+      + '<span class="desc">'+esc(nombres[e.tipo]||e.tipo)
+      + (e.jugador?" — "+esc(e.jugador):"")
+      + (e.marcador?' · <b>'+esc(e.marcador)+"</b>":"")+"</span></div>";
+  }).join("") || '<div class="ayuda">Sin eventos oficiales precargados.</div>';
+  Array.prototype.forEach.call(document.querySelectorAll("#oficiales .ev"), function(el){
+    el.onclick = function(){
+      var e = PARTIDO.eventosOficiales[parseInt(el.dataset.i,10)];
+      var v = videoSecParaMinuto(e.minuto);
+      if(v==null){ toast("Sincroniza primero: marca dónde empieza la parte"); return; }
+      videoSeek(Math.max(0, v-5));
+      toast("Minuto "+e.minuto+"′ aprox. en el vídeo");
+    };
+  });
+}
+function renderReloj(){
+  var seg = matchSecActual();
+  $("relojPartido").textContent = fmtReloj(seg);
+  $("parteTxt").textContent = !sincronizado() ? "sin sincronizar"
+    : (seg<1800 ? "1ª parte" : "2ª parte") + (estado.relojPausado ? " · reloj pausado" : "");
+  $("estadoSync").textContent =
+    (estado.ancla1!=null ? "1ª ⚓ "+fmtReloj(estado.ancla1)+" " : "") +
+    (estado.ancla2!=null ? "2ª ⚓ "+fmtReloj(estado.ancla2)+" " : "") +
+    (estado.ajusteSeg ? "ajuste "+(estado.ajusteSeg>0?"+":"")+estado.ajusteSeg+" s" : "");
+  $("btnPausaReloj").textContent = estado.relojPausado
+    ? "▶ Reanudar reloj de partido" : "⏸ Pausar reloj de partido (tiempo muerto)";
+}
+function renderTodo(){ renderPlantilla(); renderCronologia(); renderStats(); renderPropiasStats(); renderReloj(); }
+
+// ================= CODIFICACIÓN =================
+var ORIGENES = ["Extremo izq.","Extremo der.","6 m","9 m","9 m centro","9 m lateral","7 m","Contraataque","Otro"];
+var DESTINOS = ["Arriba izq.","Arriba centro","Arriba der.","Medio izq.","Medio centro","Medio der.","Abajo izq.","Abajo centro","Abajo der."];
+var SUBTIPOS = {
+  perdida: ["Pase","Pasos","Dobles","Falta en ataque","Pasivo"],
+  tiro: ["Fuera","Poste","Parada rival","Bloqueado"]
+};
+function nuevoEvento(tipo, dorsal, extra){
+  var e = Object.assign({
+    id: estado.siguienteId++, tipo: tipo, dorsal: dorsal||null,
+    matchSec: Math.round(matchSecActual()), videoSec: Math.round(videoSec()*10)/10,
+    origen:"", destino:"", subtipo:"", pendiente:false
+  }, extra||{});
+  estado.eventos.push(e);
+  guardar(); renderTodo();
+  return e;
+}
+function dorsalActual(){
+  if(bufferDorsal){
+    var d = parseInt(bufferDorsal,10);
+    if(jugador(d)){ seleccionado = d; bufferDorsal=""; return d; }
+    toast("No hay dorsal "+bufferDorsal+" en la alineación");
+    bufferDorsal=""; return null;
+  }
+  return seleccionado;
+}
+function banner(txt){
+  var b = $("banner");
+  b.textContent = txt || ""; b.className = txt ? "on" : "";
+}
+function cerrarPanelTiro(dejarPendiente){
+  if(eventoEnPanel && dejarPendiente && esPendiente(eventoEnPanel)){
+    eventoEnPanel.pendiente = true; guardar();
+  }
+  eventoEnPanel = null;
+  $("tiroPanel").className = "";
+  renderCronologia();
+}
+function abrirPanelTiro(e){
+  eventoEnPanel = e;
+  $("tiroTitulo").textContent = descEvento(e) + " · " + fmtReloj(e.matchSec);
+  $("porteria").style.display = e.soloOrigen ? "none" : "";
+  $("destinoTitulo").style.display = e.soloOrigen ? "none" : "";
+  $("zonasOrigen").innerHTML = ORIGENES.map(function(o){
+    return '<button data-origen="'+esc(o)+'" class="'+(e.origen===o?"elegido":"")+'">'+esc(o)+"</button>";
+  }).join("");
+  $("porteria").innerHTML = DESTINOS.map(function(d){
+    return '<button data-destino="'+esc(d)+'" class="'+(e.destino===d?"elegido":"")+'">'+esc(d)+"</button>";
+  }).join("");
+  var subs = SUBTIPOS[e.tipo] || [];
+  $("subtiposWrap").style.display = subs.length ? "" : "none";
+  $("subtipos").innerHTML = subs.map(function(s){
+    return '<button data-subtipo="'+esc(s)+'" class="'+(e.subtipo===s?"elegido":"")+'">'+esc(s)+"</button>";
+  }).join("");
+  $("tiroPanel").className = "on";
+  Array.prototype.forEach.call($("tiroPanel").querySelectorAll("button[data-origen],button[data-destino],button[data-subtipo]"),
+    function(btn){
+      btn.onclick = function(){
+        if(btn.dataset.origen) e.origen = btn.dataset.origen;
+        if(btn.dataset.destino) e.destino = btn.dataset.destino;
+        if(btn.dataset.subtipo) e.subtipo = btn.dataset.subtipo;
+        if(e.origen && (e.destino || e.soloOrigen)) e.pendiente = false;
+        guardar(); abrirPanelTiro(e); renderCronologia();
+      };
+    });
+}
+function codificar(tipo, origenPreset){
+  if(eventoEnPanel) cerrarPanelTiro(true); // seguir codificando no bloquea
+  if(tipo==="cambio"){
+    cambioPendiente = { entra:null };
+    banner("CAMBIO: teclea el dorsal que ENTRA y pulsa Enter (o clic en el jugador). Esc cancela.");
+    return;
+  }
+  if(tipo==="exclusion_rival"){
+    var er = nuevoEvento(tipo, null);
+    toast(descEvento(er)+" · "+fmtReloj(er.matchSec));
+    return;
+  }
+  if(tipo==="parada" || tipo==="gol_rival"){
+    var ev = nuevoEvento(tipo, tipo==="parada" ? estado.portero : null);
+    toast(descEvento(ev)+" · "+fmtReloj(ev.matchSec));
+    abrirPanelTiro(ev);
+    return;
+  }
+  var d = dorsalActual();
+  if(!d){ toast("Primero teclea el dorsal o haz clic en el jugador"); return; }
+  seleccionado = d;
+  var e = nuevoEvento(tipo, d, origenPreset ? { origen:origenPreset } : null);
+  toast(descEvento(e)+" · "+fmtReloj(e.matchSec));
+  if(tipo==="gol" || tipo==="tiro" || tipo==="perdida") abrirPanelTiro(e);
+  renderPlantilla();
+}
+function codificarPropia(acc){
+  if(eventoEnPanel) cerrarPanelTiro(true);
+  var d = dorsalActual();
+  if(!d){ toast("Primero teclea el dorsal o haz clic en el jugador"); return; }
+  seleccionado = d;
+  var e = nuevoEvento("propia", d, { accionId:acc.id, accionNombre:acc.nombre,
+    fase:acc.fase, soloOrigen:!!acc.zona });
+  toast(descEvento(e)+" · "+fmtReloj(e.matchSec));
+  if(acc.zona) abrirPanelTiro(e);
+  renderPlantilla();
+}
+function renderAccionesPropias(){
+  ["ataque","defensa"].forEach(function(fase){
+    var cont = $(fase==="ataque" ? "propiasAtaque" : "propiasDefensa");
+    if(!cont) return;
+    var lista = (estado.accionesPropias||[]).filter(function(a){ return a.fase===fase; });
+    cont.innerHTML = lista.map(function(a){
+      return '<div class="propia"><button class="grande" data-propia="'+esc(a.id)+'">'
+        + (fase==="ataque"?"⚔ ":"🛡 ") + esc(a.nombre)
+        + '<span class="tecla">mi acción' + (a.tecla ? " · atajo: dorsal + tecla "+esc(a.tecla.toUpperCase()) : "") + '</span></button>'
+        + '<button class="borrar" data-borrar-propia="'+esc(a.id)+'" title="Borrar esta acción">✕</button></div>';
+    }).join("");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-propia]"), function(b){
+    b.onclick = function(){
+      var acc = (estado.accionesPropias||[]).filter(function(a){ return a.id===b.dataset.propia; })[0];
+      if(acc) codificarPropia(acc);
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-borrar-propia]"), function(b){
+    b.onclick = function(){
+      estado.accionesPropias = (estado.accionesPropias||[]).filter(function(a){ return a.id!==b.dataset.borrarPropia; });
+      guardar(); renderAccionesPropias(); toast("Acción borrada (los eventos registrados se quedan)");
+    };
+  });
+}
+function crearAccionPropia(){
+  var nombre = $("nuevaAccionNombre").value.trim();
+  if(!nombre){ toast("Ponle un nombre a la acción"); $("nuevaAccionNombre").focus(); return; }
+  var tecla = $("nuevaAccionTecla").value.trim().toLowerCase();
+  var ocupadas = "gtperbasxczvf";
+  if(tecla && (ocupadas.indexOf(tecla)>=0 || !/^[a-zñ]$/.test(tecla))){
+    toast("Esa tecla ya está usada o no vale; elige otra o déjala vacía"); return;
+  }
+  if(tecla && (estado.accionesPropias||[]).some(function(a){ return a.tecla===tecla; })){
+    toast("Esa tecla ya la usa otra acción tuya"); return;
+  }
+  estado.accionesPropias = estado.accionesPropias || [];
+  estado.accionesPropias.push({ id:"a"+Date.now(), nombre:nombre,
+    fase:$("nuevaAccionFase").value, tecla:tecla, zona:$("nuevaAccionZona").checked });
+  $("nuevaAccionNombre").value=""; $("nuevaAccionTecla").value="";
+  $("nuevaAccionZona").checked=false;
+  guardar(); renderAccionesPropias();
+  toast("Acción creada: "+nombre);
+}
+function completarCambio(dorsal){
+  if(!cambioPendiente) return false;
+  if(cambioPendiente.entra==null){
+    cambioPendiente.entra = dorsal;
+    banner("CAMBIO: entra el "+dorsal+". Ahora teclea el dorsal que SALE y pulsa Enter.");
+  } else {
+    var e = nuevoEvento("cambio", null, { entra:cambioPendiente.entra, sale:dorsal });
+    cambioPendiente = null; banner("");
+    toast(descEvento(e)+" · "+fmtReloj(e.matchSec));
+  }
+  return true;
+}
+function deshacer(){
+  var e = estado.eventos.pop();
+  if(!e){ toast("Nada que deshacer"); return; }
+  if(eventoEnPanel && eventoEnPanel.id===e.id) cerrarPanelTiro(false);
+  guardar(); renderTodo();
+  toast("Deshecho: "+descEvento(e));
+}
+function clicJugador(dorsal){
+  if(cambioPendiente){ completarCambio(dorsal); renderPlantilla(); return; }
+  if(modoPlantilla==="septeto"){
+    var i = estado.inicial.indexOf(dorsal);
+    if(i>=0) estado.inicial.splice(i,1);
+    else if(estado.inicial.length>=7){ toast("Ya hay 7 en el septeto inicial"); return; }
+    else estado.inicial.push(dorsal);
+    guardar(); renderTodo();
+    toast("Septeto inicial: "+estado.inicial.length+"/7");
+    return;
+  }
+  if(modoPlantilla==="portero"){
+    estado.portero = dorsal; guardar(); renderTodo();
+    toast("Portero: "+dorsal+" "+jugador(dorsal).nombre);
+    return;
+  }
+  seleccionado = dorsal; bufferDorsal = "";
+  renderPlantilla();
+}
+// Editor de evento
+function abrirEditor(e){
+  if(!e) return;
+  eventoEditando = e;
+  $("editDorsal").value = e.dorsal || "";
+  $("editMinuto").value = (e.matchSec/60).toFixed(1);
+  $("editTipo").innerHTML = Object.keys(TIPOS).map(function(t){
+    return '<option value="'+t+'"'+(e.tipo===t?" selected":"")+">"+TIPOS[t]+"</option>";
+  }).join("");
+  $("editPanel").className = "on";
+}
+function cerrarEditor(){ eventoEditando=null; $("editPanel").className=""; }
+
+// ================= VOZ (mantener V) =================
+var NUMEROS = {uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,
+  diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,
+  dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintidos:22,veintitres:23,
+  veinticuatro:24,veinticinco:25,treinta:30};
+function numerosEnTexto(txt){
+  var out = [], limpio = txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  var palabras = limpio.split(/\s+/);
+  var decenas = {treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90};
+  for(var i=0;i<palabras.length;i++){
+    var p = palabras[i];
+    if(/^\d+$/.test(p)) out.push(parseInt(p,10));
+    else if(decenas[p]){
+      // «noventa y siete» = 97, «sesenta y nueve» = 69
+      if(palabras[i+1]==="y" && NUMEROS[palabras[i+2]] && NUMEROS[palabras[i+2]]<10){
+        out.push(decenas[p]+NUMEROS[palabras[i+2]]); i+=2;
+      } else out.push(decenas[p]);
+    }
+    else if(NUMEROS[p]) out.push(NUMEROS[p]);
+  }
+  return out;
+}
+function procesarVoz(txt){
+  var t = txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  var nums = numerosEnTexto(t);
+  var d = nums.length ? nums[0] : null;
+  function conDorsal(tipo){
+    if(!d || !jugador(d)){ toast("🎙 «"+txt+"» — no reconozco el dorsal"); return; }
+    seleccionado = d; bufferDorsal=""; codificar(tipo);
+  }
+  if(/deshacer|borra|quita eso/.test(t)) deshacer();
+  else if(/gol rival|nos han metido|gol en contra/.test(t)) codificar("gol_rival");
+  else if(/parada/.test(t)) codificar("parada");
+  else if(/cambio/.test(t)){
+    if(nums.length>=2 && jugador(nums[0]) && jugador(nums[1])){
+      var e = nuevoEvento("cambio", null, { entra:nums[0], sale:nums[1] });
+      toast("🎙 "+descEvento(e));
+    } else toast("🎙 «"+txt+"» — di: cambio entra el 4 sale el 11");
+  }
+  else if(/exclusion|dos minutos/.test(t)) conDorsal("exclusion");
+  else if(/perdida|pierde|perdio/.test(t)) conDorsal("perdida");
+  else if(/recuperacion|recupera|roba/.test(t)) conDorsal("recuperacion");
+  else if(/blocaje|bloquea/.test(t)) conDorsal("blocaje");
+  else if(/asistencia/.test(t)) conDorsal("asistencia");
+  else if(/tiro|fallo|falla/.test(t)) conDorsal("tiro");
+  else if(/gol|marca|anota/.test(t)) conDorsal("gol");
+  else toast("🎙 «"+txt+"» — no lo entiendo. Prueba: «gol del siete»");
+}
+var reconocimiento = null, vozActiva = false;
+function iniciarVoz(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast("Este navegador no soporta reconocimiento de voz (usa Chrome)"); return; }
+  if(vozActiva) return;
+  reconocimiento = new SR();
+  reconocimiento.lang = "es-ES";
+  reconocimiento.interimResults = false;
+  reconocimiento.maxAlternatives = 1;
+  reconocimiento.onresult = function(ev){
+    procesarVoz(ev.results[0][0].transcript);
+  };
+  reconocimiento.onerror = function(ev){
+    if(ev.error!=="aborted" && ev.error!=="no-speech")
+      toast("🎙 Error de voz: "+ev.error+" (revisa el permiso del micrófono)");
+  };
+  reconocimiento.onend = function(){ vozActiva=false; $("btnVoz").classList.remove("activo"); };
+  try{ reconocimiento.start(); vozActiva=true; $("btnVoz").classList.add("activo");
+    toast("🎙 Escuchando… «gol del siete»"); }catch(err){ /* ya en marcha */ }
+}
+function pararVoz(){ if(reconocimiento && vozActiva) try{ reconocimiento.stop(); }catch(err){} }
+
+// ================= EVENTOS DE INTERFAZ =================
+function conectar(){
+  Array.prototype.forEach.call(document.querySelectorAll(".modoBtn"), function(b){
+    b.onclick = function(){
+      modoPlantilla = b.dataset.modo;
+      Array.prototype.forEach.call(document.querySelectorAll(".modoBtn"), function(x){
+        x.classList.toggle("activo", x===b); });
+      $("ayudaPlantilla").innerHTML =
+        modoPlantilla==="septeto" ? "Haz clic en los <b>7 del septeto inicial</b> (★). Vuelve a «Seleccionar» para codificar."
+        : modoPlantilla==="portero" ? "Haz clic en el <b>portero</b> titular (🧤). Vuelve a «Seleccionar» para codificar."
+        : "Selecciona jugador tecleando su dorsal o con clic, y codifica con las teclas.";
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-accion]"), function(b){
+    b.onclick = function(){ codificar(b.dataset.accion, b.dataset.origen || ""); };
+  });
+  $("btnDeshacer").onclick = deshacer;
+  $("btnCrearAccion").onclick = crearAccionPropia;
+  $("btnPlay").onclick = videoPlayPausa;
+  $("btnMenos10").onclick = function(){ videoSeek(videoSec()-10); };
+  $("btnMas10").onclick = function(){ videoSeek(videoSec()+10); };
+  $("btnCargarVideo").onclick = function(){ cargarVideo($("inputYoutube").value); };
+  $("btnAncla1").onclick = function(){
+    estado.ancla1 = Math.round(videoSec()-(estado.pausaAcumuladaSeg||0));
+    guardar(); renderTodo(); toast("⚓ 1ª parte empieza en el vídeo a las "+fmtReloj(videoSec()));
+  };
+  $("btnAncla2").onclick = function(){
+    estado.ancla2 = Math.round(videoSec()-(estado.pausaAcumuladaSeg||0));
+    guardar(); renderTodo(); toast("⚓ 2ª parte empieza en el vídeo a las "+fmtReloj(videoSec()));
+  };
+  $("btnRelojMenos").onclick = function(){ estado.ajusteSeg-=10; guardar(); renderTodo(); };
+  $("btnRelojMas").onclick = function(){ estado.ajusteSeg+=10; guardar(); renderTodo(); };
+  $("btnPausaReloj").onclick = function(){
+    if(!estado.relojPausado){
+      estado.relojCongeladoSeg = Math.round(matchSecActual());
+      estado.pausaDesdeVideoSec = videoSec();
+      estado.relojPausado = true;
+      toast("⏸ Reloj de partido pausado en "+fmtReloj(estado.relojCongeladoSeg));
+    } else {
+      estado.pausaAcumuladaSeg = (estado.pausaAcumuladaSeg||0)
+        + Math.max(0, videoSec()-(estado.pausaDesdeVideoSec||videoSec()));
+      estado.relojPausado = false; estado.relojCongeladoSeg = null;
+      toast("▶ Reloj de partido reanudado");
+    }
+    guardar(); renderTodo();
+  };
+  $("btnTiroListo").onclick = function(){
+    if(eventoEnPanel && eventoEnPanel.origen && eventoEnPanel.destino)
+      eventoEnPanel.pendiente = false;
+    cerrarPanelTiro(true); guardar(); renderTodo();
+  };
+  $("btnTiroPendiente").onclick = function(){ cerrarPanelTiro(true); };
+  $("btnEditGuardar").onclick = function(){
+    if(!eventoEditando) return;
+    var d = parseInt($("editDorsal").value,10);
+    eventoEditando.dorsal = isNaN(d) ? null : d;
+    eventoEditando.tipo = $("editTipo").value;
+    var min = parseFloat($("editMinuto").value);
+    if(!isNaN(min)) eventoEditando.matchSec = Math.round(min*60);
+    guardar(); cerrarEditor(); renderTodo(); toast("Evento actualizado");
+  };
+  $("btnEditBorrar").onclick = function(){
+    if(!eventoEditando) return;
+    estado.eventos = estado.eventos.filter(function(e){ return e.id!==eventoEditando.id; });
+    guardar(); cerrarEditor(); renderTodo(); toast("Evento borrado");
+  };
+  $("btnEditCancelar").onclick = cerrarEditor;
+  $("btnExportar").onclick = function(){
+    var blob = new Blob([JSON.stringify({ partido:PARTIDO, estado:estado }, null, 2)],
+      { type:"application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "delegado-"+PARTIDO.local.replace(/\s+/g,"-")+"-vs-"
+      +PARTIDO.rival.replace(/\s+/g,"-")+".json";
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+  $("btnImportar").onclick = function(){ $("fileImportar").click(); };
+  $("fileImportar").onchange = function(){
+    var f = $("fileImportar").files[0]; if(!f) return;
+    f.text().then(function(txt){
+      try{
+        var datos = JSON.parse(txt);
+        var imp = datos.estado || datos;
+        if(!imp || !Array.isArray(imp.eventos)) throw new Error("formato");
+        estado = Object.assign(estado, imp, { firma:firmaPartido() });
+        guardar(); renderTodo(); toast("JSON importado: "+estado.eventos.length+" eventos");
+      }catch(err){ toast("⚠ Ese archivo no es un JSON válido del prototipo"); }
+    });
+  };
+  $("btnReiniciar").onclick = function(){
+    if(!confirm("¿Reiniciar el análisis? Se borran los eventos codificados de este partido (exporta antes si quieres conservarlos).")) return;
+    localStorage.removeItem(LS_KEY);
+    estado = { firma:firmaPartido(), eventos:[], inicial:[], portero:null, ancla1:null,
+      ancla2:null, ajusteSeg:0, youtubeId:PARTIDO.youtubeId||"", relojPausado:false,
+      relojCongeladoSeg:null, pausaDesdeVideoSec:null, pausaAcumuladaSeg:0, siguienteId:1,
+      accionesPropias: estado.accionesPropias || [] };
+    seleccionado=null; cambioPendiente=null; banner(""); cerrarPanelTiro(false); cerrarEditor();
+    guardar(); renderTodo(); toast("Análisis reiniciado");
+  };
+  var btnVoz = $("btnVoz");
+  btnVoz.addEventListener("mousedown", iniciarVoz);
+  btnVoz.addEventListener("mouseup", pararVoz);
+  btnVoz.addEventListener("mouseleave", pararVoz);
+  if(!(window.SpeechRecognition || window.webkitSpeechRecognition))
+    $("vozEstado").textContent = "🎙 Voz no disponible en este navegador (Chrome sí la soporta). El resto funciona igual.";
+
+  document.addEventListener("keydown", function(ev){
+    var tag = (ev.target.tagName||"").toLowerCase();
+    if(tag==="input" || tag==="select" || tag==="textarea") return;
+    var k = ev.key;
+    if((ev.ctrlKey || ev.metaKey) && k.toLowerCase()==="z"){ ev.preventDefault(); deshacer(); return; }
+    if(k===" "){ ev.preventDefault(); videoPlayPausa(); return; }
+    if(k==="ArrowLeft"){ ev.preventDefault(); videoSeek(videoSec()-10); return; }
+    if(k==="ArrowRight"){ ev.preventDefault(); videoSeek(videoSec()+10); return; }
+    if(k==="Escape"){
+      if(cambioPendiente){ cambioPendiente=null; banner(""); }
+      else if(eventoEnPanel) cerrarPanelTiro(true);
+      else if(eventoEditando) cerrarEditor();
+      bufferDorsal=""; renderPlantilla(); return;
+    }
+    if(k==="Enter"){
+      if(bufferDorsal){
+        var d = parseInt(bufferDorsal,10); bufferDorsal="";
+        if(cambioPendiente){ completarCambio(d); renderPlantilla(); }
+        else if(jugador(d)){ seleccionado=d; renderPlantilla(); }
+        else toast("No hay dorsal "+d+" en la alineación");
+      }
+      return;
+    }
+    if(/^[0-9]$/.test(k)){
+      bufferDorsal = (bufferDorsal+k).slice(-2);
+      renderPlantilla(); return;
+    }
+    if(k.toLowerCase()==="v" && !ev.repeat){ iniciarVoz(); return; }
+    var mapa = { g:"gol", t:"tiro", p:"perdida", e:"exclusion", r:"recuperacion",
+      b:"blocaje", a:"asistencia", s:"parada", x:"gol_rival", c:"cambio", f:"falta_tecnica" };
+    var tipo = mapa[k.toLowerCase()];
+    if(tipo){ codificar(tipo); return; }
+    var propia = (estado.accionesPropias||[]).filter(function(a){
+      return a.tecla && a.tecla===k.toLowerCase(); })[0];
+    if(propia){ codificarPropia(propia); return; }
+    if(k.toLowerCase()==="z") deshacer();
+  });
+  document.addEventListener("keyup", function(ev){
+    if(ev.key.toLowerCase()==="v") pararVoz();
+  });
+  setInterval(function(){
+    var ahora = Date.now();
+    if(videoVirtualPlay && !(yt && ytListo)) videoVirtualSec += (ahora-ultimoTick)/1000;
+    ultimoTick = ahora;
+    renderReloj();
+  }, 300);
+  setInterval(renderPlantilla, 5000); // estados de exclusión al día
+}
+
+// ================= ARRANQUE =================
+cargar();
+renderMeta();
+renderOficiales();
+conectar();
+if((estado.accionesPropias||[]).length===3 &&
+   estado.accionesPropias.every(function(a){ return ["ej1","ej2","ej3"].indexOf(a.id)>=0; })){
+  estado.accionesPropias=[]; guardar();
+}
+renderAccionesPropias();
+renderTodo();
+if(estado.youtubeId) cargarVideo(estado.youtubeId);
+if(estado.eventos.length)
+  toast("Análisis recuperado: "+estado.eventos.length+" eventos (autoguardado)");
+</script>
+</body>
+</html>
