@@ -118,6 +118,11 @@
   .jug .nom{display:none}
   .jug .est{font-size:10px}
   body:not(.ver-avanzado) .avanzado{display:none !important}
+
+  body.completando #plantilla, body.completando #acciones{display:none}
+  body.completando #tiroPanel{border-width:2px;padding:14px}
+  body.completando #porteria button{font-size:19px;padding:22px 6px}
+  .ev .desc{font-size:13px}
 </style>
 </head>
 <body>
@@ -1343,7 +1348,7 @@ function cerrarPanelTiro(dejarPendiente){
     eventoEnPanel.pendiente = true; guardar();
   }
   eventoEnPanel = null;
-  $("tiroPanel").className = "";
+  $("tiroPanel").className = ""; document.body.classList.remove("completando");
   renderCronologia();
 }
 function abrirPanelTiro(e){
@@ -1362,7 +1367,7 @@ function abrirPanelTiro(e){
   $("subtipos").innerHTML = subs.map(function(s){
     return '<button data-subtipo="'+esc(s)+'" class="'+(e.subtipo===s?"elegido":"")+'">'+esc(s)+"</button>";
   }).join("");
-  $("tiroPanel").className = "on";
+  $("tiroPanel").className = "on"; document.body.classList.add("completando");
   Array.prototype.forEach.call($("tiroPanel").querySelectorAll("button[data-origen],button[data-destino],button[data-subtipo]"),
     function(btn){
       btn.onclick = function(){
