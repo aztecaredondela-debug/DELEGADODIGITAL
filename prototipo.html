@@ -1236,8 +1236,8 @@ function renderCronologia(){
       var id = parseInt(el.dataset.id,10);
       var e = estado.eventos.filter(function(x){return x.id===id;})[0];
       if(ev.target.dataset.editar){ abrirEditor(e); return; }
-      if(ev.target.dataset.completar){ abrirPanelTiro(e); return; }
-      if(e) videoSeek(e.videoSec);
+      if(ev.target.dataset.completar){ videoSeek(Math.max(0,e.videoSec-3)); if(yt && ytListo) yt.playVideo(); abrirPanelTiro(e); return; }
+      if(e){ videoSeek(Math.max(0,e.videoSec-3)); if(yt && ytListo) yt.playVideo(); }
     };
   });
 }
