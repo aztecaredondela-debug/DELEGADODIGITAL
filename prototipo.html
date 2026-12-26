@@ -1605,7 +1605,7 @@ function conectar(){
   };
   $("btnPropuestas").onclick = function(){
     var propuestas = [
-      {min:1, tipo:"gol", dorsal:96, nota:"1-0 Iago Vidal (corregido por Santos; el acta pone Guillermo Lago)"},
+      {min:1, seg:56, tipo:"gol", dorsal:96, origen:"6 m", nota:"1-0 Iago Vidal, pivote, segundo 56 (confirmado por Santos; el acta pone Guillermo Lago)"},
       {min:2, tipo:"gol", dorsal:41, nota:"2-0 Lois Lago (oficial)"},
       {min:3, tipo:"gol", dorsal:41, nota:"3-0 Lois Lago (oficial)"},
       {min:4, tipo:"gol", dorsal:15, nota:"4-0 Adolfo Fernández (oficial)"},
@@ -1616,11 +1616,11 @@ function conectar(){
     ];
     var nuevas = 0;
     propuestas.forEach(function(p){
-      var matchSec = p.min*60-5;
+      var matchSec = p.seg!=null ? p.seg : p.min*60-5;
       var existe = estado.eventos.filter(function(e){ return e.propuesta && e.tipo===p.tipo && Math.abs(e.matchSec-matchSec)<90 && (e.dorsal===p.dorsal || p.min===1); })[0];
-      if(existe){ existe.matchSec = matchSec; existe.videoSec = 1272+matchSec; existe.dorsal = p.dorsal; existe.nota = p.nota; return; }
+      if(existe){ existe.matchSec = matchSec; existe.videoSec = 1272+matchSec; existe.dorsal = p.dorsal; existe.nota = p.nota; if(p.origen) existe.origen = p.origen; return; }
       estado.eventos.push({ id: estado.siguienteId++, tipo:p.tipo, dorsal:p.dorsal,
-        matchSec:matchSec, videoSec:1272+matchSec, origen:"", destino:"",
+        matchSec:matchSec, videoSec:1272+matchSec, origen:p.origen||"", destino:"",
         pendiente:true, propuesta:true, nota:p.nota });
       nuevas++;
     });
