@@ -1050,7 +1050,7 @@ function calcularStats(jugadores, inicial, porteroDorsal, eventos, hastaSeg){
 function esPendiente(e){
   if(e.pendiente) return true;
   if(e.tipo==="propia" && e.soloOrigen && !e.origen) return true;
-  if(["gol","tiro","parada","gol_rival"].indexOf(e.tipo)>=0 && (!e.origen || !e.destino)) return true;
+  if(["gol","tiro","parada","gol_rival"].indexOf(e.tipo)>=0 && !e.destino) return true;
   return false;
 }
 // === LOGICA PURA FIN ===
@@ -1227,7 +1227,7 @@ function renderCronologia(){
     return '<div class="ev" data-id="'+e.id+'" title="Clic: saltar el vídeo aquí">'
       + '<span class="min">'+fmtReloj(e.matchSec)+'</span>'
       + '<span class="desc">'+esc(descEvento(e))
-      + (esPendiente(e)?' <span class="pend">⚠ falta '+(!e.origen && !e.destino ? "origen y zona de portería" : (!e.origen ? "el origen" : "la zona de portería"))+'</span>':"")+'</span>'
+      + (esPendiente(e)?' <span class="pend">⚠ falta la zona de portería</span>':"")+'</span>'
       + (esPendiente(e)?'<button data-completar="'+e.id+'">Completar</button>':"")
       + '<button data-editar="'+e.id+'">Editar</button></div>';
   }).join("") : '<div class="ayuda" style="padding:8px">Aún no hay eventos. Marca el septeto, sincroniza el vídeo y codifica con dorsal + tecla.</div>';
@@ -1351,14 +1351,14 @@ function cerrarPanelTiro(dejarPendiente){
 }
 function abrirPanelTiro(e){
   eventoEnPanel = e;
-  $("tiroTitulo").textContent = descEvento(e) + " · " + fmtReloj(e.matchSec);
+  $("tiroTitulo").textContent = "Corrigiendo esta acción (no se crea otra): " + descEvento(e) + " · " + fmtReloj(e.matchSec) + " — solo falta la zona de la portería: pincha o teclea 1-9";
   $("porteria").style.display = e.soloOrigen ? "none" : "";
   $("destinoTitulo").style.display = e.soloOrigen ? "none" : "";
   $("zonasOrigen").innerHTML = ORIGENES.map(function(o){
     return '<button data-origen="'+esc(o)+'" class="'+(e.origen===o?"elegido":"")+'">'+esc(o)+"</button>";
   }).join("");
-  $("porteria").innerHTML = DESTINOS.map(function(d){
-    return '<button data-destino="'+esc(d)+'" class="'+(e.destino===d?"elegido":"")+'">'+esc(d)+"</button>";
+  $("porteria").innerHTML = DESTINOS.map(function(d,i){
+    return '<button data-destino="'+esc(d)+'" class="'+(e.destino===d?"elegido":"")+'">'+(i+1)+" · "+esc(d)+"</button>";
   }).join("");
   var subs = SUBTIPOS[e.tipo] || [];
   $("subtiposWrap").style.display = subs.length ? "" : "none";
@@ -1372,7 +1372,7 @@ function abrirPanelTiro(e){
         if(btn.dataset.origen) e.origen = btn.dataset.origen;
         if(btn.dataset.destino) e.destino = btn.dataset.destino;
         if(btn.dataset.subtipo) e.subtipo = btn.dataset.subtipo;
-        if(e.origen && (e.destino || e.soloOrigen)) e.pendiente = false;
+        if(e.destino || e.soloOrigen) e.pendiente = false;
         guardar(); abrirPanelTiro(e); renderCronologia();
       };
     });
@@ -1842,6 +1842,11 @@ function conectar(){
         else toast("No hay dorsal "+d+" en la alineación");
       }
       return;
+    }
+    if(eventoEnPanel && /^[1-9]$/.test(k)){
+      eventoEnPanel.destino = DESTINOS[parseInt(k,10)-1];
+      eventoEnPanel.pendiente = false;
+      guardar(); abrirPanelTiro(eventoEnPanel); renderCronologia(); return;
     }
     if(/^[0-9]$/.test(k)){
       bufferDorsal = (bufferDorsal+k).slice(-2);
