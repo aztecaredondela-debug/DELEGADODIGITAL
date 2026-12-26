@@ -136,6 +136,7 @@
   <span class="meta" id="metaPartido"></span>
   <span class="sp"></span>
   <span class="meta" id="guardado"></span>
+  <button id="btnMusTodo" style="background:#3b2f63;border-color:#8b7cf6">🤖 Que Mus lo prepare todo</button>
   <button id="btnVideoYoutube">📺 Vídeo de YouTube</button>
   <button id="btnCodificar">✍ Codificar</button>
   <button id="btnMasOpciones">⚙ Más opciones</button>
@@ -1609,6 +1610,14 @@ function conectar(){
   $("btnMenos10").onclick = function(){ videoSeek(videoSec()-10); };
   $("btnMas10").onclick = function(){ videoSeek(videoSec()+10); };
   $("btnCargarVideo").onclick = function(){ cargarVideo($("inputYoutube").value); };
+  $("btnMusTodo").onclick = function(){
+    document.body.classList.add("ver-pedir","ver-avanzado");
+    var yt = ($("pedirYoutube").value||"").trim();
+    var txt = "Mus, prepárame y analízame todo lo que puedas este partido en Delegado Digital: plantilla y acta verificadas, saques localizados, propuestas con segundo real y origen deducido, y dime solo qué tengo que confirmar yo." + (yt ? " Vídeo: "+yt : " Te digo el partido ahora.");
+    if(navigator.clipboard) navigator.clipboard.writeText(txt);
+    $("pedirTexto").value = txt; $("pedirTexto").select();
+    toast("Petición copiada: pégala en el chat con Mus y él lo prepara todo");
+  };
   $("btnVideoYoutube").onclick = function(){ document.body.classList.add("ver-pedir","ver-avanzado"); $("pedirYoutube").focus(); };
   $("btnCodificar").onclick = function(){ document.body.classList.toggle("codificando"); };
   $("btnMasOpciones").onclick = function(){ document.body.classList.toggle("ver-avanzado"); };
