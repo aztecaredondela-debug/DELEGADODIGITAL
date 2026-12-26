@@ -503,70 +503,80 @@ var PARTIDO = {
    "tipo": "gol",
    "jugador": "Eloy Krook Castaño",
    "equipo": "local",
-   "marcador": "1–0"
+   "marcador": "1–0",
+   "segExacto": 44
   },
   {
    "minuto": 2,
    "tipo": "gol",
    "jugador": "Manuel Perez Villar",
    "equipo": "local",
-   "marcador": "2–0"
+   "marcador": "2–0",
+   "segExacto": 90
   },
   {
    "minuto": 3,
    "tipo": "gol",
    "jugador": "Pedro Ferreras Covelo",
    "equipo": "local",
-   "marcador": "3–0"
+   "marcador": "3–0",
+   "segExacto": 137
   },
   {
    "minuto": 4,
    "tipo": "gol_7m",
    "jugador": "Mateo Martin Perez",
    "equipo": "visitante",
-   "marcador": "3–1"
+   "marcador": "3–1",
+   "segExacto": 197
   },
   {
    "minuto": 4,
    "tipo": "gol",
    "jugador": "Pedro Gonzalez Paz",
    "equipo": "visitante",
-   "marcador": "3–2"
+   "marcador": "3–2",
+   "segExacto": 238
   },
   {
    "minuto": 6,
    "tipo": "gol",
    "jugador": "Mateo Martin Perez",
    "equipo": "visitante",
-   "marcador": "3–3"
+   "marcador": "3–3",
+   "segExacto": 300
   },
   {
    "minuto": 6,
    "tipo": "gol",
    "jugador": "Manuel Rodriguez Muiños",
    "equipo": "local",
-   "marcador": "4–3"
+   "marcador": "4–3",
+   "segExacto": 344
   },
   {
    "minuto": 7,
    "tipo": "gol",
    "jugador": "Javier Rivas Aldao",
    "equipo": "local",
-   "marcador": "5–3"
+   "marcador": "5–3",
+   "segExacto": 389
   },
   {
    "minuto": 7,
    "tipo": "gol",
    "jugador": "Anton Mogin Perez",
    "equipo": "visitante",
-   "marcador": "5–4"
+   "marcador": "5–4",
+   "segExacto": 418
   },
   {
    "minuto": 7,
    "tipo": "gol",
    "jugador": "Manuel Perez Villar",
    "equipo": "local",
-   "marcador": "6–4"
+   "marcador": "6–4",
+   "segExacto": 432
   },
   {
    "minuto": 9,
@@ -1727,14 +1737,14 @@ function conectar(){
     var dorsales = {};
     PARTIDO.alineacionLocal.forEach(function(j){ dorsales[j.nombre]=j.dorsal; });
     var propuestas = PARTIDO.eventosOficiales.filter(function(e){ return e.tipo.indexOf("gol")===0; }).map(function(e){
-      return { min:e.minuto, tipo:e.equipo==="local"?"gol":"gol_rival",
+      return { min:e.minuto, seg:e.segExacto, tipo:e.equipo==="local"?"gol":"gol_rival",
         dorsal:e.equipo==="local"?(dorsales[e.jugador]||null):null,
         origen:e.tipo==="gol_7m"?"7 m":"",
         nota:e.marcador+" "+e.jugador+" (acta verificada; segundo estimado)" };
     });
     var nuevas = 0;
     propuestas.forEach(function(p){
-      var matchSec = p.min*60-30;
+      var matchSec = p.seg!=null ? p.seg : p.min*60-30;
       var existe = estado.eventos.filter(function(e){ return e.propuesta && e.tipo===p.tipo && Math.abs(e.matchSec-matchSec)<90 && (e.dorsal===p.dorsal || p.min===1); })[0];
       if(existe){ existe.matchSec = matchSec; existe.videoSec = videoDeMatchSec(matchSec); existe.dorsal = p.dorsal; existe.nota = p.nota; if(p.origen) existe.origen = p.origen; return; }
       estado.eventos.push({ id: estado.siguienteId++, tipo:p.tipo, dorsal:p.dorsal,
