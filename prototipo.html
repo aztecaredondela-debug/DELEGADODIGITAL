@@ -1227,7 +1227,7 @@ function renderCronologia(){
     return '<div class="ev" data-id="'+e.id+'" title="Clic: saltar el vídeo aquí">'
       + '<span class="min">'+fmtReloj(e.matchSec)+'</span>'
       + '<span class="desc">'+esc(descEvento(e))
-      + (esPendiente(e)?' <span class="pend">⚠ pendiente</span>':"")+'</span>'
+      + (esPendiente(e)?' <span class="pend">⚠ falta '+(!e.origen && !e.destino ? "origen y zona de portería" : (!e.origen ? "el origen" : "la zona de portería"))+'</span>':"")+'</span>'
       + (esPendiente(e)?'<button data-completar="'+e.id+'">Completar</button>':"")
       + '<button data-editar="'+e.id+'">Editar</button></div>';
   }).join("") : '<div class="ayuda" style="padding:8px">Aún no hay eventos. Marca el septeto, sincroniza el vídeo y codifica con dorsal + tecla.</div>';
