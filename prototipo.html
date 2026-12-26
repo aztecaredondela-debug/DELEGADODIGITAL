@@ -162,6 +162,9 @@
       <button id="btnSyncAuto" class="grande" style="flex:1;background:#14532d;border-color:#2fbf71">⚓ SINCRONIZAR TODO (saques ya localizados)</button>
     </div>
     <div class="fila" style="margin-top:7px">
+      <button id="btnPropuestas" class="grande" style="flex:1;background:#3b2f63;border-color:#8b7cf6">🤖 Cargar propuestas de Mus (10 primeros minutos)</button>
+    </div>
+    <div class="fila" style="margin-top:7px">
       <button id="btnAncla1" class="grande">⚓ Aquí empieza la 1ª parte</button>
       <button id="btnAncla2" class="grande">⚓ Aquí empieza la 2ª parte</button>
     </div>
@@ -1599,6 +1602,31 @@ function conectar(){
     if(!yt){ toast("Pega primero el enlace de YouTube"); return; }
     $("inputYoutube").value = yt; cargarVideo(yt);
     toast("▶ Vídeo cargado: sincroniza con los botones de ancla en cada saque");
+  };
+  $("btnPropuestas").onclick = function(){
+    var propuestas = [
+      {min:1, tipo:"gol", dorsal:69, nota:"1-0 Guillermo Lago (oficial)"},
+      {min:2, tipo:"gol", dorsal:41, nota:"2-0 Lois Lago (oficial)"},
+      {min:3, tipo:"gol", dorsal:41, nota:"3-0 Lois Lago (oficial)"},
+      {min:4, tipo:"gol", dorsal:15, nota:"4-0 Adolfo Fernández (oficial)"},
+      {min:4, tipo:"gol", dorsal:90, nota:"5-0 Sergio San Millán (oficial)"},
+      {min:7, tipo:"gol_rival", dorsal:null, nota:"5-1 Daniel García, rival (oficial)"},
+      {min:7, tipo:"gol", dorsal:96, nota:"6-1 Iago Vidal (oficial)"},
+      {min:9, tipo:"gol_rival", dorsal:null, nota:"6-2 Daniel García, rival (oficial)"}
+    ];
+    var nuevas = 0;
+    propuestas.forEach(function(p){
+      var matchSec = p.min*60-30;
+      var existe = estado.eventos.some(function(e){ return e.propuesta && e.tipo===p.tipo && e.dorsal===p.dorsal && Math.abs(e.matchSec-matchSec)<45; });
+      if(existe) return;
+      estado.eventos.push({ id: estado.siguienteId++, tipo:p.tipo, dorsal:p.dorsal,
+        matchSec:matchSec, videoSec:1272+matchSec, origen:"", destino:"",
+        pendiente:true, propuesta:true, nota:p.nota });
+      nuevas++;
+    });
+    estado.ancla1 = 1272; estado.ancla2 = 3895; estado.ajusteSeg = 0;
+    guardar(); renderTodo();
+    toast(nuevas ? ("🤖 "+nuevas+" propuestas cargadas: pincha cada una, mira la jugada y completa la zona") : "Las propuestas ya estaban cargadas");
   };
   $("btnSyncAuto").onclick = function(){
     estado.ancla1 = 1272; estado.ancla2 = 3895;
