@@ -1085,9 +1085,9 @@ window.onYouTubeIframeAPIReady = function(){
 function crearPlayer(id){
   yt = new YT.Player("ytPlayer", {
     videoId: id,
-    playerVars: { rel:0, modestbranding:1 },
+    playerVars: { rel:0, modestbranding:1, start:1272 },
     events: {
-      onReady: function(){ ytListo = true; },
+      onReady: function(){ ytListo = true; yt.seekTo(1272, true); yt.pauseVideo(); },
       onError: function(){
         document.getElementById("videoMsg").style.display = "flex";
         document.getElementById("videoMsg").innerHTML =
@@ -1568,7 +1568,7 @@ function conectar(){
   $("btnSyncAuto").onclick = function(){
     estado.ancla1 = 1272; estado.ancla2 = 3895;
     estado.ajusteSeg = 0; estado.pausaAcumuladaSeg = 0; estado.relojPausado = false;
-    guardar(); videoSeek(1272); renderTodo();
+    guardar(); videoSeek(1272); if(yt && ytListo) setTimeout(function(){ yt.pauseVideo(); }, 400); renderTodo();
     toast("⚓ Sincronizado: 1ª parte en 21:12 del vídeo y 2ª en 1:04:55. Dale al play.");
   };
   $("btnAncla1").onclick = function(){
